@@ -15,3 +15,7 @@ Tutorials are learning-oriented walkthroughs that help a reader complete a meani
 - First app/window integration
 - First persistence-backed feature
 - First documentation change spanning rustdoc and wiki
+
+## Available Tutorials
+
+- [First Documentation Change](Tutorial-First-Documentation-Change)

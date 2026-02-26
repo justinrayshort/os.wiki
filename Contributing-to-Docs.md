@@ -5,14 +5,28 @@ This project splits documentation responsibilities between `rustdoc` (API/refere
 ## Version Control Workflow (GitHub Wiki Best Practice)
 
 - The wiki is tracked in the main repository as the `wiki/` git submodule.
-- Initialize or update it after cloning:
+- Refresh submodule wiring and initialize/update it after cloning:
 
 ```bash
+git submodule sync --recursive
 git submodule update --init --recursive
 ```
 
+- Before editing wiki pages, refresh the wiki working tree and confirm your state:
+
+```bash
+git -C wiki status --short
+git -C wiki fetch origin
+```
+
+- If `wiki/` is on a local branch, fast-forward it with `git -C wiki pull --ff-only`.
+- If `wiki/` is detached (common after `git submodule update`), switch to a local branch tracking the wiki default branch (GitHub wikis commonly use `master`) before editing or committing.
 - Make wiki edits inside `wiki/` and review them alongside code changes.
 - When wiki content changes, the main repo PR must include the updated `wiki/` submodule pointer.
+- Commit order for wiki changes:
+  - commit changes inside `wiki/`
+  - return to the main repo and stage `wiki/` (submodule pointer)
+  - include both in the same PR as related code/docs changes
 
 ## Navigation and Content Organization
 
@@ -31,6 +45,7 @@ git submodule update --init --recursive
 - Wiki-only wording/rationale changes:
   - Verify linked rustdoc paths still exist.
   - Prefer linking to crate/module/item pages rather than copying implementation details.
+- Repo docs (`docs/tutorials`, `docs/how-to`, `docs/explanation`) now serve as validated pointers for migrated maintainer pages; edit the canonical content in the wiki and only update the repo pointer when the canonical page path/name changes.
 
 ## Review and PR Requirements
 
@@ -44,7 +59,9 @@ git submodule update --init --recursive
 Run the standard checks from the main repo root:
 
 ```bash
-python3 scripts/docs/validate_docs.py wiki
+git submodule sync --recursive
+git submodule update --init --recursive
+cargo xtask docs wiki
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```

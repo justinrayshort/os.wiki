@@ -14,3 +14,7 @@ Explanations describe why the system is designed the way it is, including constr
 - Browser storage layering strategy
 - UI composition boundaries between `site` and `desktop_runtime`
 - Documentation architecture (rustdoc + wiki + CI)
+
+## Available Explanations
+
+- [Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)

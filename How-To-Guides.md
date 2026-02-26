@@ -15,3 +15,7 @@ How-to guides are task-oriented procedures for readers who already know the syst
 - Persist app state with `platform_storage`
 - Add a deep-link target
 - Update rustdoc and wiki in the same PR
+
+## Available How-To Guides
+
+- [Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)

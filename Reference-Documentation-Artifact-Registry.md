@@ -76,6 +76,7 @@ Canonical directory:
 Indexed in wiki:
 
 - [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+- includes the UI design conformance review SOP (Apple HIG + Fluent integration)
 
 ## 5. Repo-Native Reference and Governance Docs
 
@@ -85,6 +86,7 @@ Canonical directory:
 
 Notable references:
 
+- desktop shell HIG + Fluent conformance checklist
 - documentation contracts
 - ownership/lifecycle states
 - toolchain and validation pipeline

@@ -1,59 +1,70 @@
 # How to Run Performance Benchmarks and Profiles
 
-This guide shows how to run the standardized local performance workflow for benchmarking, profiling, and regression validation.
+## Outcome
 
-## When to Use This Guide
+You will run the project's standardized local performance workflow, including tooling checks, correctness preflight, benchmark execution, and optional CPU/memory profiling, and you will produce reviewable evidence for a performance-related change.
 
-Use this guide when you are:
+Observable outcome:
 
-- optimizing a hot path in a Rust crate
-- investigating a performance regression
-- validating that a refactor did not slow critical workloads
-- collecting benchmark/profile evidence for a PR review
+- performance tooling availability is verified (`cargo perf doctor`)
+- correctness preflight succeeds before optimization benchmarking (`cargo perf check`)
+- a benchmark run or baseline/compare result is produced
+- optional profiling artifacts (flamegraph/heaptrack/perf output) are collected when needed
+- you can summarize commands run and measured outcomes for a PR
 
-For rationale and policy, see [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy) and [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines).
+## Entry Criteria
 
-## 1. Verify Tooling Availability
+### Prior Knowledge
+
+- basic Cargo command usage
+- ability to identify the crate/workload you want to measure
+- recommended: read [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
+
+### Environment Setup
+
+- terminal opened at the repository root (`/Users/justinshort/os`)
+- a reproducible local environment with minimal background noise (when possible)
+- target workload/benchmark name identified if you plan to use flamegraphs or focused runs
+
+### Dependencies
+
+- Rust toolchain installed
+- project perf aliases/xtask commands available (`cargo perf ...`)
+- optional tools depending on task (`cargo flamegraph`, `perf`, `heaptrack`) for deeper profiling
+
+## Procedure
+
+### Step 1: Verify tooling availability
 
 ```bash
 cargo perf doctor
 ```
 
-Success looks like:
+Use the output to confirm core tools are available and to identify missing optional profilers.
 
-- `cargo` is `ok`
-- optional tools (`cargo flamegraph`, `perf`, `heaptrack`) are reported as `ok` or `missing` with install hints
-
-## 2. Run Correctness + Benchmark Preflight
+### Step 2: Run correctness + benchmark preflight
 
 ```bash
 cargo perf check
 ```
 
-This runs:
+This runs correctness-oriented checks and benchmark target compilation. Do not benchmark or profile optimization changes until this step passes.
 
-- workspace tests
-- all-features tests
-- doctests
-- benchmark target compilation (`cargo bench --workspace --no-run`)
+### Step 3: Run benchmarks (baseline-first when comparing changes)
 
-Stop here and fix failures before profiling or benchmarking.
-
-## 3. Run Benchmarks (Baseline First)
-
-If the target bench uses Criterion, capture a named baseline before making changes:
+Capture a named baseline before making changes when using Criterion-compatible benchmarks:
 
 ```bash
 cargo perf baseline local-main -p desktop_runtime
 ```
 
-Then make your code change and compare against the same baseline:
+After your code change, compare against the same baseline:
 
 ```bash
 cargo perf compare local-main -p desktop_runtime
 ```
 
-If you only need a normal benchmark run:
+If you only need a standard benchmark run:
 
 ```bash
 cargo perf bench
@@ -61,10 +72,10 @@ cargo perf bench
 
 Notes:
 
-- `cargo perf baseline` / `cargo perf compare` automatically append Criterion baseline flags.
+- `cargo perf baseline` / `cargo perf compare` append Criterion baseline flags automatically.
 - Do not add your own `--` separator to those commands.
 
-## 4. Capture a CPU Flamegraph
+### Step 4: Capture a CPU flamegraph (optional)
 
 Example for a benchmark target:
 
@@ -72,15 +83,15 @@ Example for a benchmark target:
 cargo perf flamegraph --bench <bench_name>
 ```
 
-If you do not pass `-o/--output`, the command writes a default SVG to `.artifacts/perf/flamegraphs/`.
+Default output is written under `.artifacts/perf/flamegraphs/` unless you pass a custom output path.
 
-If you need a custom output path:
+Custom output example:
 
 ```bash
 cargo perf flamegraph --bench <bench_name> --output .artifacts/perf/flamegraphs/runtime.svg
 ```
 
-## 5. Collect Lower-Level Linux CPU Counters (Optional)
+### Step 5: Collect lower-level Linux CPU counters (optional, Linux)
 
 When running on Linux with `perf`:
 
@@ -90,54 +101,64 @@ perf record --call-graph dwarf cargo bench --workspace
 perf report
 ```
 
-Use this when flamegraphs are not enough (for example instruction/cache/branch behavior or lower-level call-graph analysis).
+Use this when you need instruction/cache/branch counter data or lower-level call-graph analysis beyond flamegraphs.
 
-## 6. Capture Heap Profile (Optional)
+### Step 6: Capture heap profile (optional)
 
-Default heaptrack run (wraps `cargo bench --workspace`):
+Default heaptrack run:
 
 ```bash
 cargo perf heaptrack
 ```
 
-Custom command (recommended for focused workloads):
+Focused custom command example:
 
 ```bash
 cargo perf heaptrack -- cargo test -p desktop_runtime reducer_hot_path -- --nocapture
 ```
 
-## 7. Validate After Optimization
+### Step 7: Re-validate after optimization changes
 
-Re-run preflight and the benchmark comparison:
+Re-run correctness preflight and benchmark comparison (or equivalent benchmark command):
 
 ```bash
 cargo perf check
 cargo perf compare local-main -p desktop_runtime
 ```
 
-If the affected surface is WASM/browser-specific, also run the relevant browser-facing checks (for example `cargo web-check`) and collect browser timing marks/measurements for the target scenario.
+If the affected surface is WASM/browser-specific, also run relevant browser-facing validation (for example `cargo web-check`) and collect scenario-level evidence.
 
-## 8. Record Results in the PR
+### Step 8: Record the performance evidence for review
 
-Include:
+Capture all of the following in your PR notes or review summary:
 
 - exact commands run
-- baseline name
+- baseline name (if used)
 - before/after benchmark deltas
-- profile evidence summary (CPU and/or memory hotspots)
+- hotspot summary from profiler output (CPU and/or memory)
 - correctness checks passed
-- tradeoffs accepted (if any)
+- tradeoffs accepted (complexity, readability, portability)
 
-## Common Failure Modes
+## Validation
 
-- Noisy benchmark results due to background load or changing environment
-- Optimizing a function that is not on the critical path
-- Using microbench improvements as proof of scenario-level improvement without integration checks
-- Skipping post-change correctness validation
-- Comparing results from different toolchains/browsers without noting the environment change
+Confirm the workflow is complete with concrete evidence:
 
-## Related Pages
+1. `cargo perf doctor` exits with code `0`.
+   - Expected result: tool availability report is printed; optional tools may be marked missing with hints.
+2. `cargo perf check` exits with code `0` before benchmarking/profiling.
+   - Expected result: correctness and benchmark preflight complete successfully.
+3. At least one benchmark result is produced.
+   - Expected result: `cargo perf bench`, `cargo perf baseline`, or `cargo perf compare` prints benchmark output or comparison data.
+4. If profiling was required, at least one profiler artifact/report is produced.
+   - Expected result: flamegraph SVG under `.artifacts/perf/flamegraphs/`, heaptrack output, or `perf report` session data.
+5. Post-change validation is re-run for optimization work.
+   - Expected result: a second `cargo perf check` and a comparison/benchmark command complete successfully after the change.
+6. A review-ready result summary exists.
+   - Expected result: you can provide command list + benchmark deltas + hotspot summary + tradeoffs.
 
-- [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
-- [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
-- [Reference: Commands and Verification](Reference-Commands-and-Verification)
+## Next Steps
+
+- Look up baseline and artifact conventions: [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
+- Revisit the rationale for this workflow: [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
+- If the change is part of a larger PR, run broader checks: [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- For command variants and related entry points: [Reference: Commands and Verification](Reference-Commands-and-Verification)

@@ -1,21 +1,21 @@
 # Reference
 
-This is the reference entry point for the project. Reference pages are neutral, structured, and architecture-aligned.
+Reference pages are the project's exact-facts layer. Use this category when you need accurate APIs, command entry points, architecture maps, registries, or canonical artifact locations without tutorial framing or architectural argumentation.
 
-## Reference Scope
+## How to Use Reference (By Question)
 
-This category includes:
+| If your question is... | Start here |
+| --- | --- |
+| "What does this Rust type/function/module do?" | `rustdoc` (see section below) |
+| "Which crate owns this runtime or platform responsibility?" | [Reference: System Architecture Map](Reference-System-Architecture-Map) |
+| "What diagram or visual model exists for this subsystem?" | [Reference: System Diagrams](Reference-System-Diagrams) |
+| "What commands should I run for verification/docs/perf?" | [Reference: Commands and Verification](Reference-Commands-and-Verification) |
+| "Which ADR or SOP governs this change?" | [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) / [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs) |
+| "Where is the canonical artifact stored?" | [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry) |
 
-- API reference access (`rustdoc`)
-- architecture maps and system diagrams
-- architecture decision record (ADR) registry
-- operational runbook and SOP registry
-- command and verification reference
-- design/support artifact indexes (OpenAPI, Mermaid, docs assets)
+## Rust API Reference (`rustdoc`) (Authoritative API Surface)
 
-## API Reference (rustdoc)
-
-The authoritative Rust API reference is generated from source comments.
+The authoritative Rust API reference is generated from source comments (`//!`, `///`). Use it for crate/module/type/function behavior, invariants, error semantics, and examples.
 
 ### Generate locally
 
@@ -26,14 +26,15 @@ cargo test --workspace --doc
 
 Open `target/doc/index.html` locally.
 
-### Key crates to start with
+### Key crates for most contributors
 
-- `site` (web entrypoints and deep-link parsing)
-- `desktop_runtime` (state, reducer, effects, shell components)
-- `platform_host` (typed host contracts and shared models)
-- `platform_storage` (browser storage/cache/explorer implementation facade)
+- `site` -> web entrypoints, routes, deep-link parsing
+- `desktop_runtime` -> desktop state model, reducer/actions/effects, shell UI integration
+- `platform_host` -> typed host-domain contracts and storage/filesystem models
+- `platform_storage` -> browser-facing storage/cache/filesystem implementation/facade
+- `xtask` -> local workflow orchestration and docs/perf tooling entry points
 
-## Project Reference Pages
+## Project Reference Pages (Wiki)
 
 - [Reference: System Architecture Map](Reference-System-Architecture-Map)
 - [Reference: System Diagrams](Reference-System-Diagrams)
@@ -44,18 +45,21 @@ Open `target/doc/index.html` locally.
 - [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
 - [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
 
-## Canonical Artifact Storage (Source of Truth by Type)
+## Canonical Storage Map (Source of Truth by Artifact Type)
 
-| Artifact type | Canonical storage | Access from wiki |
+| Artifact type | Canonical storage | Access pattern |
 | --- | --- | --- |
-| Rust API signatures and item docs | `rustdoc` generated from code comments | this page + crate references |
-| ADRs | `docs/adr/*.md` | [ADR Register](Reference-Architecture-Decision-Records) |
-| SOPs / runbooks | `docs/sop/*.md` | [Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs) |
-| Commands and workflow contracts | `docs/reference/*.md`, `README.md`, `AGENTS.md` | [Commands and Verification](Reference-Commands-and-Verification) |
-| Diagrams / design assets | `docs/assets/*`, Mermaid pages, OpenAPI specs | [Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts) |
+| Rust APIs and code-level reference | `rustdoc` generated from source comments | generate locally and browse `target/doc/` |
+| ADRs | `docs/adr/*.md` | use [ADR Register](Reference-Architecture-Decision-Records) |
+| SOPs / operational runbooks | `docs/sop/*.md` | use [Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs) |
+| Commands, governance references, checklists | `docs/reference/*.md` | use command/design/reference index pages |
+| Diagrams and supporting assets | `docs/assets/*`, `docs/reference/openapi/*` | use [System Diagrams](Reference-System-Diagrams) and [Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts) |
+| Reader navigation and knowledge organization | `wiki/` | use category pages and this reference index |
 
-## Related Pages
+## Reference Category Boundary
 
-- [Home](Home)
-- [System Architecture Overview (Explanation)](Explanation-System-Architecture-Overview)
-- [Contributing Standards](Contributing-to-Docs)
+Reference pages should remain neutral and complete. They should not substitute for:
+
+- [Tutorials](Tutorials) (learning path)
+- [How-To Guides](How-To-Guides) (task procedures)
+- [Explanations](Explanations) (rationale and tradeoffs)

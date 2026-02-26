@@ -1,32 +1,42 @@
 # Tutorials
 
-Tutorials are guided learning paths for readers who want to understand the system by completing a meaningful outcome for the first time.
+Tutorials are the project's guided onboarding path. They are designed for new contributors who need to build a working mental model through hands-on outcomes before using the task-oriented how-to guides or the detailed reference pages.
 
-## Category Boundary
+## When to Use This Category
 
-A tutorial page must:
+Use a tutorial when you are asking:
 
-- have a clear end goal
-- be linear and finishable
-- explain enough context to keep a beginner moving
-- defer exhaustive details to [Reference](API-Reference-(rustdoc)) and deeper rationale to [Explanations](Explanations)
+- "How do I get oriented in this codebase for the first time?"
+- "Can I run the prototype and observe real behavior before reading source code?"
+- "How do I learn the documentation workflow by completing a small change?"
 
-A tutorial page must not become a policy page, runbook, or API catalog.
+If you already understand the system and need to complete a job, use [How-To Guides](How-To-Guides) instead.
 
-## Recommended Sequence
+## Tutorial Curriculum (Recommended Order)
 
 1. [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
+   - Outcome: you start the local browser prototype and exercise the shell and deep-link behavior.
 2. [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
+   - Outcome: you can follow a real flow across `site`, `desktop_runtime`, and platform/storage layers.
 3. [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
+   - Outcome: you can make a small docs change using the wiki + `rustdoc` + `docs/` artifact model.
 
-## Available Tutorials
+## What Tutorials Cover (and What They Do Not)
 
-- [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
-- [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
-- [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
+Tutorials in this wiki:
 
-## Related Categories
+- are linear and finishable
+- prioritize momentum over completeness
+- introduce concepts only as needed to keep the reader moving
+- point to [Explanations](Explanations) and [Reference](API-Reference-(rustdoc)) for deeper detail
+- use the shared instructional template (`Outcome`, `Entry Criteria`, `Procedure`, `Validation`, `Next Steps`)
 
-- [How-To Guides](How-To-Guides) for task execution after onboarding
-- [Explanations](Explanations) for design rationale
-- [Reference](API-Reference-(rustdoc)) for exact commands, architecture maps, and artifact indexes
+Tutorials do not:
+
+- serve as exhaustive command catalogs
+- replace operational runbooks or SOPs
+- document every API, module, or crate surface
+
+## After Completing the Tutorials
+
+Next, read [Explanations](Explanations) in order to understand the architecture and design rationale. Then use [How-To Guides](How-To-Guides) for day-to-day contribution tasks.

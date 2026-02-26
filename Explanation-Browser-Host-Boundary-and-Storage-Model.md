@@ -1,92 +1,109 @@
 # Explanation: Browser Host Boundary and Storage Model
 
-This page explains how the project maps OS-like behavior onto browser APIs and why the codebase is moving toward a typed host abstraction.
+This page is the second step in the explanation sequence. It explains the most important architectural boundary in the project: how OS-like runtime behavior is mapped onto browser capabilities without leaking browser API details into the desktop semantics layer.
 
-## Problem the Architecture Solves
+## Why a Host Boundary Is Necessary
 
-The application wants desktop-like behavior (windows, persistence, file browsing, app state) but runs inside a browser sandbox. Browser APIs are asynchronous, permission-gated, and vary by capability.
+The system wants desktop-like behavior (windows, persistence, file browsing, app state), but the browser provides capabilities that are:
 
-If browser calls are scattered across UI components and apps, the system becomes hard to reason about and hard to evolve.
+- asynchronous
+- permission-gated
+- sandboxed
+- inconsistent across environments/capabilities
 
-## Current Practical Boundary (Today)
+If browser APIs are invoked directly throughout shell components and app code, the codebase becomes difficult to test, migrate, and reason about.
 
-The boundary is partially established:
+The host boundary is the mechanism that keeps desktop semantics separate from capability-specific implementation details.
 
-- `desktop_runtime` models state and emits side-effect intents (`RuntimeEffect`)
-- `platform_storage` provides browser-facing helpers for app-state, cache, explorer filesystem, and local prefs
-- `platform_host` now captures typed host contracts/models to support a cleaner long-term boundary
+## The Boundary in Practice (Current Architecture)
 
-This is a transition state, not the final end-state.
+The codebase is in an incremental transition, not a completed end-state.
 
-## Persistence Model (Current)
+### Runtime side (`desktop_runtime`)
 
-### Durable app and desktop state
+The runtime owns state and emits effect intents (`RuntimeEffect`). It should describe *what* needs to happen (persist layout, save theme, apply deep link), not *how* the browser performs it.
 
-`platform_storage` uses versioned `AppStateEnvelope` payloads (from `platform_host`) for durable app/desktop state.
+### Contract/model side (`platform_host`)
 
-Key properties:
+`platform_host` defines typed models and contracts for host domains such as:
 
-- envelope version field (`APP_STATE_ENVELOPE_VERSION`)
-- per-domain namespace strings (`system.desktop`, `app.notepad`, etc.)
-- schema version per payload
-- monotonic timestamp (`updated_at_unix_ms`)
+- app-state storage envelopes and namespaces
+- preferences storage conventions
+- explorer/backend capability and permission models
+- filesystem/domain types used across runtime and storage layers
 
-### Lightweight compatibility and preference state
+This crate captures the interface the runtime wants, without requiring direct browser API references in the model layer.
 
-Some values still use `localStorage` directly in `desktop_runtime::persistence`:
+### Browser implementation / compatibility side (`platform_storage`)
 
-- theme (`retrodesk.theme.v1`)
-- terminal history (`retrodesk.terminal_history.v1`)
-- legacy boot snapshot compatibility (`retrodesk.layout.v1`)
+`platform_storage` currently provides browser-backed helpers and compatibility behavior for:
 
-This split exists to preserve compatibility while migration work proceeds.
+- IndexedDB-backed durable app state
+- localStorage-backed lightweight preferences/history compatibility paths
+- explorer cache/filesystem bridging
 
-### Explorer-specific persistence and cache
+It is both a production implementation surface and a migration bridge.
 
-Explorer uses typed models for:
+## Persistence Model (Why It Is Split Today)
 
-- backend selection (`native-fs-access` vs `indexed-db-virtual`)
-- permission state (`granted`, `prompt`, `denied`, `unsupported`, `virtual`)
-- preview cache key format (`file-preview:<path>`)
+The persistence model is intentionally mixed while migration work proceeds.
 
-The browser implementation currently lives in `platform_storage` and its WASM bridge.
+### Durable app/desktop state
 
-## Why ADR-0002 Matters
+Durable state is stored using versioned envelopes (`AppStateEnvelope`) and stable namespaces. This supports schema evolution and compatibility guarantees across app/runtime changes.
 
-ADR-0002 defines the move to a unified, capability-driven host abstraction:
+### Lightweight preference/compatibility state
 
-- `platform_host` -> typed contracts and models (no direct browser API usage in the public API)
-- `platform_host_web` (planned) -> browser implementations/adapters
-- `platform_storage` -> temporary compatibility facade during migration
+Some values remain in direct `localStorage` paths in runtime persistence code (for example theme and terminal history) to preserve compatibility and avoid a flag-day migration.
 
-This approach avoids a flag-day rewrite and protects stored user data compatibility.
+### Explorer-specific state/caches
 
-## Compatibility Invariants (Current)
+Explorer behavior depends on backend capability and permission state that are modeled explicitly, then implemented with browser storage/filesystem bridges.
 
-These invariants are explicitly called out in ADR-0002 and should be treated as design constraints during migration:
+The split is not accidental; it is a compatibility and migration strategy.
 
-- IndexedDB database name `retrodesk_os`
-- object stores `app_state`, `vfs_nodes`, `fs_config`
-- existing namespace strings (for example `system.desktop`, `app.notepad`)
-- app-state envelope semantics and versioning behavior
-- explorer path normalization and preview cache key format
+## Why ADR-0002 Is Structurally Important
 
-## Tradeoff Summary
+ADR-0002 defines the direction toward a capability-driven host abstraction and documents the migration constraints. In practice, it enables the project to:
+
+- improve boundary clarity without rewriting everything at once
+- preserve stored user data compatibility
+- move browser-specific behavior behind typed interfaces gradually
+
+This is why contributors should treat the current mixed state as a managed transition, not a design inconsistency to "clean up" casually.
+
+## Compatibility Invariants (Design Constraints, Not Suggestions)
+
+During migration, certain identifiers and storage semantics are compatibility contracts:
+
+- IndexedDB database name (`retrodesk_os`)
+- object store names (`app_state`, `vfs_nodes`, `fs_config`)
+- stable app-state namespaces (for example `system.desktop`, `app.notepad`)
+- app-state envelope semantics/versioning behavior
+- explorer path normalization and preview cache key formats
+
+Changes to these require explicit architectural review and likely ADR/docs updates.
+
+## Tradeoffs of the Current Approach
 
 ### Benefits
 
-- clearer separation of desktop semantics from browser implementation details
-- better testability via typed models and in-memory/no-op services
-- safer future integration of more browser capabilities (clipboard, notifications, devices, networking)
+- runtime logic stays focused on desktop semantics
+- typed models improve testability and portability
+- migration can proceed incrementally while preserving data compatibility
 
 ### Costs
 
-- temporary duplication during migration
-- mixed persistence paths during compatibility phases
-- more crates/modules to understand upfront
+- temporary duplication and mixed persistence paths
+- more concepts/crates for new contributors to learn
+- extra documentation discipline to keep boundary behavior clear
 
-## Related Pages
+## What Contributors Should Do With This Model
 
-- [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
-- [Reference: System Architecture Map](Reference-System-Architecture-Map)
-- [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
+- Use [Reference: System Architecture Map](Reference-System-Architecture-Map) for exact type/module locations.
+- Use [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State) for debugging procedures.
+- Use [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) before changing storage contracts or boundary assumptions.
+
+## Continue the Narrative
+
+Read next: [Explanation: Technology Choices and Tooling Ecosystem](Explanation-Technology-Choices-and-Tooling-Ecosystem)

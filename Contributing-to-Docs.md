@@ -1,41 +1,75 @@
 # Contributing Standards (Code + Docs + Wiki)
 
-This page defines contribution standards for code and documentation so the wiki remains the definitive knowledge hub and formal artifacts stay consistent with implementation.
+This page defines how contributors keep implementation and documentation aligned. The goal is not just to "update docs," but to preserve a coherent Diataxis-based knowledge system that matches the current code, architecture, and operational workflows.
 
-## Core Rules
+## First Principle: Documentation Is Part of the Change
 
-- Update documentation in the same PR as behavior, architecture, or process changes.
-- Classify wiki pages by Diataxis intent and keep categories separated.
-- Keep API signatures and item-level semantics in `rustdoc`, not hand-written wiki tables.
-- Keep ADRs and SOPs in repo-native `docs/` and update the wiki registries/indexes when those artifacts change.
-- Do not duplicate long-form content across wiki and `docs/`; prefer one canonical artifact plus cross-links.
+When behavior, APIs, architecture, or contributor workflow changes, the documentation update belongs in the same review workflow.
 
-## Change Routing (What to Update When)
+Do not treat the wiki, `rustdoc`, and `docs/` artifacts as optional follow-up work.
 
-| Change type | Required updates |
+## What the Documentation System Is (and Why It Is Split)
+
+Use the project's documentation surfaces by intent:
+
+- `wiki/` -> canonical navigation + Diataxis content (tutorials, how-to guides, explanations, reference indexes)
+- `rustdoc` -> authoritative code-level API reference generated from Rust source comments
+- `docs/` -> canonical ADRs, SOPs, and formal reference/governance artifacts with validation contracts
+
+The wiki is the contributor-facing hub, but it is not the canonical storage location for every artifact type.
+
+## Required Change Routing (What to Update When)
+
+| Change type | Required documentation updates |
 | --- | --- |
-| Public Rust API behavior/signatures | `rustdoc` comments + impacted wiki pages + doctests |
-| UI/runtime workflow or user-facing behavior | wiki tutorials/how-to/explanations + relevant `rustdoc` |
-| Architecture or boundary changes | ADR (`docs/adr/*`) + wiki explanations + wiki ADR register |
-| Operational procedure or governance changes | SOP/reference docs under `docs/` + wiki runbook/reference pages |
-| New design artifact (diagram/spec) | source under `docs/assets/*` or `docs/reference/openapi/*` + wiki artifact registry |
+| Public Rust API behavior/signatures | `rustdoc` comments (`//!` / `///`) + impacted wiki pages + doctests (when applicable) |
+| Runtime behavior or user/developer workflow | wiki tutorial/how-to/explanation pages + relevant `rustdoc` if API semantics changed |
+| Architecture or system boundaries | ADR in `docs/adr/*` (when decision-level) + wiki explanations + affected reference pages |
+| Operational procedures / governance | `docs/sop/*` or `docs/reference/*` + corresponding wiki reference/how-to pages |
+| New diagrams/specs/assets | canonical artifact in `docs/assets/*` / `docs/reference/openapi/*` + relevant wiki registry/index page |
 
-## Diataxis Placement Rules
+## Diataxis Placement Rules (Strict)
 
-Use this decision order before creating a page:
+Decide page placement in this order before creating or expanding a page:
 
-1. Is the reader learning for the first time? -> `Tutorials`
-2. Is the reader trying to finish a specific task? -> `How-To Guides`
-3. Is the reader asking why the system is designed this way? -> `Explanations`
-4. Is the reader looking for exact facts, commands, structures, or artifact indexes? -> `Reference`
+1. First-time learning outcome -> [Tutorials](Tutorials)
+2. Specific task completion -> [How-To Guides](How-To-Guides)
+3. Architectural rationale / tradeoffs -> [Explanations](Explanations)
+4. Exact facts / commands / maps / registries -> [Reference](API-Reference-(rustdoc))
 
-If a page mixes multiple intents, split it.
+If content mixes intents, split it. Do not solve category drift by adding headings to a mixed page.
+
+## Instructional Page Template Enforcement (Tutorials + How-To Guides)
+
+Tutorial pages (`wiki/Tutorial-*.md`) and how-to pages (`wiki/How-to-*.md`) must use the shared instructional template headings in this order:
+
+- `## Outcome`
+- `## Entry Criteria`
+- `### Prior Knowledge`
+- `### Environment Setup`
+- `### Dependencies`
+- `## Procedure`
+- `## Validation`
+- `## Next Steps`
+
+`cargo xtask docs wiki` enforces the level-2 section sequence and the `Entry Criteria` level-3 subsection sequence to prevent structural drift.
+
+## Contributor Reading Path (Recommended Before Major Changes)
+
+For new contributors, the fastest reliable onboarding sequence is:
+
+1. [Tutorials](Tutorials)
+2. [Explanations](Explanations) (read in order)
+3. [How-to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+4. [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+
+This reduces incorrect edits caused by missing architectural or governance context.
 
 ## Wiki Submodule Workflow (Required)
 
-The wiki is version-controlled as the `wiki/` git submodule and must be reviewed with code changes.
+The wiki is version-controlled as the `wiki/` submodule and must be updated/reviewed alongside code and repo docs changes.
 
-### Before editing
+### Before editing wiki pages
 
 ```bash
 git submodule sync --recursive
@@ -44,46 +78,51 @@ git -C wiki status --short
 git -C wiki fetch origin
 ```
 
-If `wiki/` is on a local branch, fast-forward it:
+If the wiki checkout is on a local branch, fast-forward it:
 
 ```bash
 git -C wiki pull --ff-only
 ```
 
-If `wiki/` is detached, create/switch to a local branch tracking the wiki default branch before committing.
+If detached, switch/create a local tracking branch before committing.
 
-## Commit and PR Workflow for Wiki Changes
+## Commit and PR Workflow (When Wiki Content Changes)
 
-1. Commit wiki page edits inside `wiki/`.
-2. Return to the main repository and stage `wiki/` (submodule pointer).
+1. Commit wiki page changes inside `wiki/`.
+2. Return to the main repo and stage `wiki/` (submodule pointer).
 3. Include the pointer update in the same PR as related code/docs changes.
-4. Run validation commands before requesting review.
+4. Run validation before requesting review.
 
-## Required Validation (Typical)
+## Validation Requirements (Typical)
+
+Minimum documentation validation for wiki/doc changes:
 
 ```bash
 cargo xtask docs wiki
 cargo xtask docs all
+```
+
+When `rustdoc` changed:
+
+```bash
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
 
-Use targeted how-to pages for additional checks:
-
-- [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
-- [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+Use [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks) for change-scope-specific verification combinations.
 
 ## Review Expectations
 
 Reviewers should verify:
 
-- page category placement is correct (tutorial/how-to/explanation/reference)
-- affected formal artifacts (ADRs, SOPs, diagrams, commands) are updated or explicitly N/A
-- wiki links point to the correct canonical artifact pages
-- `wiki/` submodule pointer is included when wiki content changed
+- correct Diataxis placement (tutorial/how-to/explanation/reference)
+- synchronization between code changes and required docs surfaces
+- updated wiki indexes/registries when formal artifacts changed
+- correct canonical artifact links (no duplicated "shadow" docs)
+- `wiki/` submodule pointer included when wiki content changed
 
 ## Related Pages
 
+- [Home](Home)
+- [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
 - [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
-- [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
-- [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)

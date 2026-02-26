@@ -1,93 +1,89 @@
 # OS Project Documentation Hub
 
-This wiki is the canonical knowledge hub for the `os` project: a browser-hosted retro desktop prototype built with Rust, Leptos, and WASM.
+This wiki is the canonical developer and contributor knowledge hub for the `os` project. It organizes the project documentation system using **Diataxis** and provides the narrative layer that links implementation details, operational procedures, and formal artifacts into one coherent learning path.
 
-It is organized using **Diataxis** and acts as the primary navigation layer for all formal documentation artifacts, including:
+The project is a browser-hosted desktop prototype built with Rust, Leptos, and WASM. New contributors should build a mental model here before diving into implementation details in code or `rustdoc`.
 
-- Tutorials (guided learning)
-- How-to guides (task completion)
-- Explanations (design rationale)
-- Reference material (API, architecture maps, ADR/SOP registries, diagrams, commands)
+## Start Here (Recommended Contributor Path)
 
-Some formal artifacts are intentionally stored outside the wiki for technical reasons:
+Read in this order if you are new to the project:
 
-- `rustdoc` remains the authoritative API reference generated from Rust source comments.
-- `docs/` remains the machine-validated source for ADRs, SOPs, contracts, and supporting assets.
+1. [Tutorials](Tutorials) to get hands-on with the prototype and the documentation workflow.
+2. [Explanations](Explanations) to understand architecture, core abstractions, technology choices, and design constraints.
+3. [How-To Guides](How-To-Guides) to complete concrete development, debugging, and operational tasks.
+4. [Reference](API-Reference-(rustdoc)) when you need exact APIs, commands, registries, and interface facts.
 
-This wiki indexes and cross-links those artifacts so the full documentation system is discoverable from one place without duplicating maintenance surfaces.
+## Progressive Learning Path (Narrative Sequence)
 
-## System Overview
+### Phase 1: Hands-on onboarding (Tutorials)
 
-The project implements a desktop-like shell in the browser with window management, deep-link bootstrapping, and persistence-backed mini-apps.
+Use tutorials to learn by doing. Complete the three tutorial pages in order:
 
-Current major workspace components:
+1. [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
+2. [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
+3. [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
 
-- `crates/site`: Leptos web entrypoints, routing, and URL deep-link parsing
-- `crates/desktop_runtime`: desktop state model, reducer, shell UI components, persistence hooks
-- `crates/platform_host`: typed host contracts/models for storage, cache, explorer/fs, prefs, session, time
-- `crates/platform_storage`: browser storage/cache/explorer implementation and compatibility facade
-- `crates/apps/*`: mounted desktop apps (`calculator`, `explorer`, `notepad`, `terminal`) plus placeholders managed by runtime
-- `xtask`: local developer workflow orchestration and docs validation (`cargo xtask ...`)
+Outcome: you can run the system, follow a real runtime flow, and make a documentation change without breaking the docs workflow.
 
-## Start Here (By Goal)
+### Phase 2: Mental model and rationale (Explanations)
 
-### Learn the system
+Read the explanation pages in order to understand why the system is shaped the way it is:
 
-- [Tutorials](Tutorials)
-- [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
-- [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
+1. [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
+2. [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+3. [Explanation: Technology Choices and Tooling Ecosystem](Explanation-Technology-Choices-and-Tooling-Ecosystem)
+4. [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
+5. [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
 
-### Perform a specific task
+Outcome: you can reason about the system's architectural layers, runtime/effect boundaries, persistence constraints, technology stack, and contributor tooling.
 
-- [How-To Guides](How-To-Guides)
-- [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
-- [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
-- [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
-- [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+### Phase 3: Task execution (How-to Guides)
 
-### Understand architecture and rationale
+Use how-to guides after you understand the system basics. They are organized by job-to-be-done:
 
-- [Explanations](Explanations)
-- [System Architecture Overview](Explanation-System-Architecture-Overview)
-- [Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
-- [Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
-- [Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
+- verification and docs checks
+- app integration and feature work
+- persistence/debug investigation
+- performance benchmarking and profiling
+- documentation updates in pull requests
 
-### Find canonical references and formal artifacts
+Start with [How-to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks) if you are preparing a change.
 
-- [Reference (API + Architecture + Operations)](API-Reference-(rustdoc))
-- [System Architecture Map](Reference-System-Architecture-Map)
-- [System Diagrams](Reference-System-Diagrams)
-- [Architecture Decision Records (ADR) Register](Reference-Architecture-Decision-Records)
-- [Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
-- [Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
-- [Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
+### Phase 4: Exact facts and canonical artifacts (Reference)
 
-## Diataxis Classification (Strict Separation)
+Use reference pages for neutral, up-to-date facts:
 
-| Category | Purpose | What belongs here | What does not belong here |
+- Rust APIs (`rustdoc`) and crate/module surfaces
+- architecture maps and system diagrams
+- ADR and SOP registries
+- command and verification catalogs
+- design/material artifact indexes
+
+Start at [Reference](API-Reference-(rustdoc)) and branch to the exact registry or map you need.
+
+## How the Documentation System Is Split (Canonical Storage by Artifact Type)
+
+The wiki is the canonical **navigation and narrative** layer. It intentionally links to canonical artifacts stored elsewhere when tooling or validation requirements demand it.
+
+| Artifact type | Canonical source | Why |
+| --- | --- | --- |
+| API signatures and code-level behavior | `rustdoc` generated from `//!` / `///` comments | best place for typed reference + examples |
+| Formal decisions (ADRs) | `docs/adr/*` | machine-validated governance artifacts |
+| SOPs and operational procedures | `docs/sop/*` | contract validation + auditability |
+| Formal reference/support artifacts | `docs/reference/*`, `docs/assets/*` | versioned source files and diagrams/specs |
+| Reader journey and Diataxis navigation | `wiki/` (this submodule) | curated contributor-oriented knowledge system |
+
+Use [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry) for the complete inventory.
+
+## Diataxis Boundaries (Strict Intent Separation)
+
+| Category | Reader intent | What belongs | What does not belong |
 | --- | --- | --- | --- |
-| Tutorials | Guided learning for first-time outcomes | Linear, finishable walkthroughs | Exhaustive command matrices, policy rules |
-| How-to Guides | Practical task completion | Procedures, checks, recovery steps | Broad rationale or historical context |
-| Explanations | Rationale and mental models | Tradeoffs, constraints, design intent | Step-by-step operational checklists |
-| Reference | Neutral, complete facts | APIs, architecture maps, ADR/SOP registers, commands, schemas | Opinionated guidance or learning sequences |
+| Tutorials | Learn by completing a first-time outcome | guided, linear, finishable walkthroughs | exhaustive command catalogs or policy matrices |
+| How-to Guides | Complete a specific task | task procedures, checks, recovery notes | broad architecture narratives |
+| Explanations | Understand why the system is designed this way | rationale, constraints, tradeoffs, principles | operational checklists |
+| Reference | Look up exact facts | APIs, commands, maps, registries, schemas | opinionated guidance or learning sequences |
 
-## Formal Artifact Access Model
+## Contributing and Documentation Maintenance
 
-The wiki is the definitive **access point** for the documentation system. Canonical artifact storage is split to match tooling and validation needs:
-
-- API details: `rustdoc` (generated from `///` and `//!` comments)
-- Formal decisions and procedures: repo-native `docs/adr/*` and `docs/sop/*`
-- Design/support assets: `docs/assets/*`, `docs/reference/openapi/*`
-- Reader navigation and cross-linking: this GitHub Wiki (`wiki/` submodule)
-
-Use [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry) for a complete inventory.
-
-## Contribution and Maintenance
-
-Use [Contributing Standards](Contributing-to-Docs) before editing the wiki or formal documentation artifacts. That page covers:
-
-- Diataxis page placement rules
-- Wiki submodule workflow (`wiki/` commit + submodule pointer update)
-- Documentation update requirements in code PRs
-- Validation commands and review expectations
+Before editing code or docs, review [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs). That page defines the required documentation updates for code changes and the wiki submodule workflow.

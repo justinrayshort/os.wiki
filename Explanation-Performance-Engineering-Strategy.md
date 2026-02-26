@@ -1,77 +1,75 @@
 # Explanation: Performance Engineering Strategy
 
-This page explains why the project uses a disciplined performance engineering process instead of ad-hoc optimization.
+This page is the fourth step in the explanation sequence. It explains why performance work is treated as a repeatable engineering workflow tied to correctness and documentation, not as isolated optimization experiments.
 
-## Why a Strategy Is Needed
+## Why Performance Needs a System (Not Just Benchmarks)
 
-The workspace spans reducer-heavy UI state transitions, storage/persistence boundaries, browser/WASM execution, and multiple app crates. Performance regressions can come from:
+The project spans reducer-heavy state transitions, browser/WASM execution, persistence boundaries, and multiple app crates. Regressions can come from:
 
-- unnecessary allocations in hot reducer or serialization paths
-- contention or scheduling effects in async/concurrency flows
-- I/O boundary amplification (retries, payload growth, repeated persistence)
-- browser/WASM startup and mount costs that do not appear in native microbenchmarks
+- allocations and cloning in hot runtime/state paths
+- serialization or persistence payload growth
+- effect scheduling or repeated I/O at the browser boundary
+- startup/mount/render costs that do not show up in small unit tests
 
-Without a repeatable process, optimizations tend to be speculative and can degrade correctness or maintainability while producing little measurable benefit.
+Because these costs are distributed across layers, performance work requires a workflow that connects measurement, profiling, correctness, and documentation.
 
-## Core Principles
+## The Performance Workflow Model (Conceptual)
 
-1. Measure first, then optimize.
-2. Keep correctness checks coupled to performance work.
-3. Use statistical benchmarking (Criterion) for regression detection.
-4. Use profilers (CPU/memory) to identify hotspots before changing code.
-5. Treat tradeoffs explicitly (readability, maintainability, portability).
-6. Re-run measurements after changes and compare to a baseline.
+The project's performance strategy follows this loop:
 
-## Why `cargo xtask perf` / `cargo perf`
+1. Identify the user-visible or benchmark-observed symptom.
+2. Establish a baseline measurement.
+3. Profile to locate likely hotspots.
+4. Implement a targeted change.
+5. Re-run correctness checks.
+6. Compare against the baseline.
+7. Document the measured result and tradeoffs.
 
-The project already standardizes developer workflows through Rust-native `xtask` commands. Extending that pattern to performance work provides:
+This is intentionally conservative. It prevents "optimizations" that merely move work around or degrade maintainability.
 
-- stable entrypoints for local contributors
-- a consistent artifact location (`.artifacts/perf/`)
-- repeatable command usage that can be copied into PRs and optional benchmark environments
-- a single place to evolve workflow defaults without rewriting docs in many places
+## Why `cargo xtask perf` / `cargo perf` Exists
 
-## Benchmarking vs Profiling (Different Jobs)
+The project extends the same Rust-native workflow pattern used for docs and verification into performance work.
 
-- Benchmarks answer: "Did performance get better or worse, and by how much?"
-- Profilers answer: "Where is the time or memory going?"
+Standardized performance entry points provide:
 
-The strategy requires both because benchmark-only optimization can miss root causes, and profiler-only optimization can produce changes that are not actually measurable at the user-facing workload level.
+- a consistent command vocabulary for contributors and reviewers
+- repeatable artifact locations (`.artifacts/perf/`)
+- fewer one-off shell commands that drift across PRs
+- a clear path from lightweight checks to deeper profiling
+
+This is especially important in a WASM/browser-influenced system where measurements and contexts can vary significantly.
+
+## Benchmarking vs Profiling vs Correctness (Different Questions)
+
+- **Benchmarks** answer: "Did the measured behavior improve or regress?"
+- **Profilers** answer: "Where is the time or memory going?"
+- **Correctness checks** answer: "Did the change preserve behavior and contracts?"
+
+The strategy treats all three as required parts of performance engineering because an improvement in one dimension can hide regressions in another.
 
 ## Why Correctness Is in the Performance Loop
 
-Performance work often touches low-level logic, caching, batching, state transitions, or concurrency. Those changes can create subtle regressions.
+Performance changes often touch caching, batching, serialization, reducer logic, or boundary behavior. Those changes can break invariants that are not obvious from benchmark output.
 
-For that reason, `cargo perf check` runs:
+That is why `cargo perf check` includes correctness-oriented preflight checks before deeper optimization work. The command is part of the review discipline, not a convenience wrapper.
 
-- workspace tests
-- all-features tests
-- doctests
-- benchmark target compilation (`cargo bench --no-run`)
+## Review Tradeoffs the Project Cares About
 
-This keeps performance iteration anchored to functional behavior instead of treating benchmarks as a separate discipline.
+Performance changes are evaluated against more than benchmark numbers. Reviewers should ask:
 
-## Controlled Benchmark Environments (Optional)
+- Is the improvement on a real user path or a representative workload?
+- What complexity was introduced to get the result?
+- Did the change affect portability, readability, or boundary clarity?
+- Were storage/runtime/browser interactions considered where relevant?
+- Were docs/reference pages updated if the workflow or interpretation guidance changed?
 
-Local runs are required and useful, but noise can hide small regressions. The strategy supports optional controlled environments (dedicated machine/manual benchmark runner) for tighter regression thresholds.
+## Where to Go for Procedures and Exact Commands
 
-Important point: controlled benchmarking is an extension of the same commands and artifacts, not a separate process.
+- [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles) (procedure)
+- [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines) (baseline/recordkeeping reference)
+- [Reference: Commands and Verification](Reference-Commands-and-Verification) (command catalog)
 
-## Tradeoffs and Review Quality
+## Continue the Narrative
 
-The strategy intentionally does not optimize for benchmark numbers alone. Reviewers should ask:
-
-- Is the measured improvement on a critical path?
-- Is the code now materially harder to maintain?
-- Did portability or platform behavior change?
-- Was the benchmark/profile workload realistic?
-- Were concurrency, I/O, and WASM impacts considered where relevant?
-
-When the answer includes tradeoffs, they should be written down in the PR and reflected in docs/wiki pages if project guidance changed.
-
-## Related Reference and Procedure Pages
-
-- [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
-- [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
-- [Reference: Commands and Verification](Reference-Commands-and-Verification)
-- [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+Read next: [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)

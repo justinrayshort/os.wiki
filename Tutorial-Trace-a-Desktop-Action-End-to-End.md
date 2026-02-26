@@ -1,20 +1,38 @@
 # Tutorial: Trace a Desktop Action End to End
 
-Goal: follow one user action from URL parsing to reducer state transition to runtime side effects and persistence.
+## Outcome
 
-## What You Will Learn
+You will trace a real user action from URL parsing through desktop state transitions, runtime effect emission, and persistence/host execution boundaries.
 
-- where deep-link parsing happens
-- where desktop state transitions are defined
-- how effects are separated from state mutation
-- how layout/theme/history persistence is routed
+Observable outcome:
 
-## Prerequisites
+- you can identify the deep-link parsing entry points in `site`
+- you can identify the reducer entry point and effect model in `desktop_runtime`
+- you can explain where browser-specific persistence work happens and where it does not
+- you can name the key host/storage contract files involved in the flow
 
-- you can build or run the project locally
-- you have read [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally) (recommended)
+## Entry Criteria
 
-## Step 1: Start with URL Parsing (`site`)
+### Prior Knowledge
+
+- basic Rust source navigation
+- basic familiarity with running the project locally
+- recommended: complete [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
+
+### Environment Setup
+
+- repository checkout available locally
+- terminal opened at the repository root (`/Users/justinshort/os`)
+- editor or code browser available for reading source files
+
+### Dependencies
+
+- Rust toolchain installed (for optional tests)
+- local source tree includes `crates/site`, `crates/desktop_runtime`, `crates/platform_host`, and `crates/platform_storage`
+
+## Procedure
+
+### Step 1: Start with URL parsing in `site`
 
 Open `crates/site/src/web_app.rs`.
 
@@ -24,20 +42,20 @@ Focus on:
 - `parse_deep_link_from_parts(...)`
 - `parse_open_target(...)`
 
-Key observations:
+Key observations to capture:
 
 - `?open=...` query values and hash-based variants are supported
 - multiple open targets can be supplied (including comma-separated lists)
 - aliases map to `AppId` values (for example `calc`, `term`, `dial`)
 
-Optional validation:
+Optional validation tests:
 
 ```bash
 cargo test -p site parses_query_open_targets -- --nocapture
 cargo test -p site parses_hash_path_style_open_target -- --nocapture
 ```
 
-## Step 2: Find the Reducer Entry Point (`desktop_runtime`)
+### Step 2: Find the reducer entry point in `desktop_runtime`
 
 Open `crates/desktop_runtime/src/reducer.rs`.
 
@@ -47,22 +65,22 @@ Read:
 - `RuntimeEffect`
 - `build_open_request_from_deeplink(...)`
 
-Important architectural rule:
+Architectural rule to verify:
 
-- `reduce_desktop(...)` mutates state and emits **effect intents** (`RuntimeEffect`) instead of directly calling browser APIs.
+- `reduce_desktop(...)` mutates desktop state and emits **effect intents** (`RuntimeEffect`) instead of directly invoking browser APIs.
 
-This keeps desktop semantics testable and separate from browser-specific execution.
+### Step 3: Inspect the deep-link translation boundary
 
-## Step 3: Inspect the Deep-Link Translation Boundary
+In `build_open_request_from_deeplink(...)`, observe how URL-level intent becomes runtime app-open requests.
 
-In `build_open_request_from_deeplink(...)`, note how deep-link targets become runtime requests:
+Examples to confirm:
 
-- `NotesSlug(slug)` -> opens `AppId::Notepad` and sets `persist_key = notes:<slug>`
-- `ProjectSlug(slug)` -> opens `AppId::Explorer` and sets `persist_key = projects:<slug>`
+- `NotesSlug(slug)` -> opens `AppId::Notepad` with `persist_key = notes:<slug>`
+- `ProjectSlug(slug)` -> opens `AppId::Explorer` with `persist_key = projects:<slug>`
 
-This is where URL-level intent becomes app-specific launch parameters.
+This is the translation point between external URL intent and app-specific runtime parameters.
 
-## Step 4: Inspect Effect Execution and Persistence Hooks
+### Step 4: Inspect effect execution and persistence hooks
 
 Open:
 
@@ -75,12 +93,12 @@ Look for handling of:
 - `RuntimeEffect::PersistTheme`
 - `RuntimeEffect::PersistTerminalHistory`
 
-The persistence layer uses a mixed strategy:
+Confirm the mixed persistence strategy:
 
-- durable layout snapshots in IndexedDB-backed app-state via `platform_storage`
+- durable layout snapshots via `platform_storage` app-state envelopes (IndexedDB-backed)
 - compatibility/lightweight prefs in `localStorage` (theme, terminal history, legacy boot keys)
 
-## Step 5: Inspect the Host/Storage Contracts
+### Step 5: Inspect host/storage contracts and browser adapters
 
 Open:
 
@@ -88,23 +106,30 @@ Open:
 - `crates/platform_host/src/fs/types.rs`
 - `crates/platform_storage/src/lib.rs`
 
-Observe how typed models and helpers expose:
+Observe the typed models and helpers used to keep storage/filesystem concepts explicit:
 
 - versioned `AppStateEnvelope`
 - stable namespace constants (`system.desktop`, `app.notepad`, etc.)
-- explorer cache/prefs constants and backend capability types
+- explorer backend/capability/permission types and cache/prefs conventions
 
-## What You Learned
+## Validation
 
-You traced a complete path with clean boundaries:
+Confirm you completed the trace by verifying all of the following:
 
-- `site` parses external input (URL)
-- `desktop_runtime` owns state transitions
-- `RuntimeEffect` models side-effect intent
-- persistence/host layers execute browser-specific behavior
+1. You can point to the URL parsing entry points in `crates/site/src/web_app.rs`.
+   - Expected result: you identified the functions listed in Step 1 and can describe which one parses open targets.
+2. You can point to the reducer entry point and effect type.
+   - Expected result: you identified `reduce_desktop(...)` and `RuntimeEffect` in `crates/desktop_runtime/src/reducer.rs`.
+3. You can show where deep-link slugs become app-specific open requests.
+   - Expected result: you identified `build_open_request_from_deeplink(...)` and at least one slug mapping (`notes` or `projects`).
+4. You can show at least one runtime effect persistence handler and at least one browser-facing persistence helper path.
+   - Expected result: you identified effect handling in `crates/desktop_runtime/src/components.rs` or `crates/desktop_runtime/src/persistence.rs` and a related type/helper in `platform_host` or `platform_storage`.
+5. Optional command validation (if you ran tests) exits successfully.
+   - Expected result: selected `cargo test -p site ...` commands exit with code `0`.
 
-## Where to Go Next
+## Next Steps
 
-- [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
-- [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
-- [Reference: System Architecture Map](Reference-System-Architecture-Map)
+- Continue the tutorial sequence with docs workflow practice: [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
+- Read the architecture narrative behind this trace: [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
+- Go deeper on the persistence/host boundary you just inspected: [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- Look up exact crate/type responsibilities: [Reference: System Architecture Map](Reference-System-Architecture-Map)

@@ -1,94 +1,108 @@
 # Explanation: System Architecture Overview
 
-This page explains the current architectural shape of the project and the responsibilities of each major crate.
+This page is the starting point for the explanation sequence. It gives contributors a mental model of the system before they inspect crate internals, reducer code, or storage implementations.
 
-## High-Level Model
+## What Problem the System Solves
 
-The system is a browser-hosted desktop shell implemented in Rust and rendered with Leptos. It behaves like a small OS-like environment, but it is constrained by browser APIs, permissions, and the web sandbox.
+The project delivers an OS-like desktop experience in the browser: a windowed shell, launcher-driven apps, deep-link bootstrapping, and persisted state. It is intentionally ambitious in UX while operating inside browser constraints (sandboxing, async APIs, capability permissions, WASM runtime behavior).
 
-At a high level:
+The architecture exists to keep those constraints visible instead of hiding them behind ad hoc UI code.
 
-- `site` accepts web routes and URL input
-- `desktop_runtime` owns desktop state transitions and shell UI composition
-- app crates render window content and manage app-specific logic
-- platform crates provide browser-facing storage/cache/filesystem behavior
-- `xtask` standardizes developer and documentation workflows
+## The Core Mental Model
 
-## Architectural Principle: State and Effects Are Separated
+Think about the system as five cooperating layers:
 
-`desktop_runtime::reduce_desktop(...)` is the authoritative state transition engine for desktop behavior. It mutates state and emits `RuntimeEffect` values (for example persistence and deep-link execution intents) rather than directly calling browser APIs.
+1. **Web entry and routing (`site`)**
+   - accepts URL input and routes
+   - parses deep-link intent
+   - bridges browser navigation into runtime actions
+2. **Desktop runtime (`desktop_runtime`)**
+   - owns desktop state and window orchestration
+   - applies state transitions through the reducer
+   - emits runtime effect intents rather than calling browser APIs directly
+3. **App crates (`crates/apps/*`)**
+   - render app-specific UI and app-local behavior
+   - receive launch parameters and interact with runtime conventions
+4. **Platform boundary (`platform_host`, `platform_storage`)**
+   - defines typed contracts/models for storage and filesystem capabilities
+   - executes browser-facing persistence/cache/filesystem behavior
+5. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
+   - standardizes local development, verification, documentation, and performance workflows
 
-This separation improves:
+## Architectural Center of Gravity: State + Effects
 
-- testability (pure-ish reducer semantics)
-- maintainability (browser logic localized elsewhere)
-- future host abstraction migration (see ADR-0002)
+A key project choice is that desktop behavior is modeled around state transitions and effect intents.
 
-## Current Layering (Practical View)
+The runtime reducer (`desktop_runtime::reduce_desktop(...)`) is the architectural center because it:
 
-### Web entry and routing (`crates/site`)
+- applies user/system intents to desktop state
+- determines which side effects should happen
+- emits `RuntimeEffect` values instead of performing browser I/O inline
 
-Responsibilities:
+This creates a clear separation:
 
-- Leptos root component setup
-- route handling (`/`, `/notes/:slug`, `/projects/:slug`)
-- URL deep-link parsing (`?open=...`, hash variants)
-- bridging URL intent into runtime actions
+- desktop semantics live in runtime state/reducer logic
+- browser-specific execution stays in effect handlers and platform/storage layers
 
-### Desktop runtime (`crates/desktop_runtime`)
+That separation is what makes the system understandable, testable, and evolvable as the host boundary becomes more explicit.
 
-Responsibilities:
+## High-Level Flow (Conceptual)
 
-- desktop state model (`DesktopState`, window records, theme/preferences)
-- reducer/actions/effects (`reduce_desktop`, `DesktopAction`, `RuntimeEffect`)
-- app registry and runtime window rendering switch
-- shell components and runtime effect execution
-- persistence hooks for layout/theme/history
+A typical interaction follows this pattern:
 
-### Apps (`crates/apps/*`)
+1. Browser URL or UI input enters through `site`.
+2. `site` translates that input into runtime actions (for example deep-link application).
+3. `desktop_runtime` applies the action to `DesktopState`.
+4. The reducer emits `RuntimeEffect` intents (persist layout, open app, etc.).
+5. Runtime/platform layers execute those effects using browser capabilities.
+6. Persisted state is stored using typed models and compatibility-aware storage helpers.
 
-Responsibilities:
+This pattern is the main architectural thread that connects the rest of the explanation pages.
 
-- app-specific UI and state behavior
-- serialization/hydration logic where applicable
-- launch parameter handling from runtime windows
+## Major Crate Responsibilities (Conceptual, Not Exhaustive)
 
-Current mounted apps:
+### `crates/site`
 
-- Calculator
-- Explorer
-- Notepad
-- Terminal
+- Web app entrypoints and routes
+- URL parsing and deep-link translation
+- Browser-to-runtime handoff
 
-Placeholder panels currently scaffold future behavior:
+### `crates/desktop_runtime`
 
-- Paint (state schema scaffold)
-- Dial-up
+- Desktop state model (`DesktopState` and related runtime data)
+- Action/reducer/effect model (`DesktopAction`, `RuntimeEffect`)
+- Shell composition and app registry integration
+- Runtime-side persistence/focus/deep-link effect handling
 
-### Platform contracts and storage (`crates/platform_host`, `crates/platform_storage`)
+### `crates/apps/*`
 
-Responsibilities:
+- App UI implementation and app-specific behavior
+- App state serialization/hydration where applicable
+- Runtime-launched surfaces (calculator, explorer, notepad, terminal, placeholders)
 
-- typed host-domain contracts and models (`platform_host`)
-- app-state envelope contracts and namespace stability
-- explorer backend and permission models
-- browser storage/cache/filesystem adapters (`platform_storage`)
+### `crates/platform_host` and `crates/platform_storage`
 
-The codebase is in an incremental migration toward a more explicit host abstraction. See [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model) and [ADR Register](Reference-Architecture-Decision-Records).
+- Typed host-domain contracts and persisted-state models
+- Browser-backed implementations for storage/cache/explorer behavior
+- Compatibility-aware migration path toward a cleaner host boundary
 
-## Why This Architecture Exists
+### `xtask`
 
-The system needs to balance two constraints:
+- Rust-native orchestration for docs validation, performance workflows, and contributor command entry points
 
-- OS-like UX and stateful behavior in the desktop shell
-- browser-native limitations (permissions, async storage, sandboxed APIs)
+## Why This Matters for Contributors
 
-The current architecture uses a reducer/effect pattern and typed storage models to keep this boundary visible while remaining practical for a prototype that is still evolving.
+With this mental model, contributors can answer the first routing question correctly:
 
-## Where to Find Exact Facts
+- Runtime behavior change? -> inspect `desktop_runtime`
+- URL/deep-link issue? -> inspect `site`
+- Browser persistence/filesystem issue? -> inspect platform crates
+- Workflow/docs validation issue? -> inspect `xtask` + docs/wiki pages
 
-Use these reference pages when you need exact details rather than conceptual framing:
+Correct routing reduces accidental coupling and documentation drift.
 
-- [Reference: System Architecture Map](Reference-System-Architecture-Map)
-- [Reference: System Diagrams](Reference-System-Diagrams)
-- [Reference: Commands and Verification](Reference-Commands-and-Verification)
+## Continue the Narrative
+
+Read next: [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+
+Then use [Reference: System Architecture Map](Reference-System-Architecture-Map) when you need exact crate/type names and stability constraints.

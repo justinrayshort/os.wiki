@@ -1,66 +1,84 @@
 # Explanation: Documentation Architecture and Governance
 
-This page explains why the project uses a split documentation system while still treating the wiki as the canonical knowledge hub.
+This page is the final step in the explanation sequence. It explains why the project treats documentation as a governed engineering system and how the wiki, `rustdoc`, and repo-native docs cooperate without duplicating ownership.
 
-## Why the Wiki Is the Primary Knowledge Hub
+## Why Documentation Is an Architectural Concern Here
 
-Readers need one stable entry point. The wiki provides:
+The project combines runtime behavior, browser constraints, persistence compatibility, performance workflows, and contributor tooling. Those concerns evolve together.
 
-- persistent human-readable navigation
-- cross-linking across tutorials, how-to guides, explanations, and reference indexes
-- version-controlled history through the `wiki/` submodule
-- review visibility in the same PRs as code changes
+Without a governed documentation system, knowledge fragments quickly across source comments, wiki pages, ADRs, SOPs, and review discussions. Contributors then make changes with incomplete context.
 
-Without a hub, knowledge fragments across README files, source comments, and governance docs.
+The documentation architecture exists to keep the contributor mental model synchronized with implementation and governance artifacts.
 
-## Why the System Is Split Instead of Duplicated
+## The Hub-and-Artifact Model (Why the System Is Split)
 
-Different documentation artifacts have different technical constraints:
+The project uses a deliberate split:
 
-- `rustdoc` is best for API signatures, item docs, and doctestable examples because it is generated from code comments.
-- `docs/` is best for ADRs, SOPs, and contract-validated documents because `cargo xtask docs` enforces metadata and structure.
-- The wiki is best for reader-oriented navigation and Diataxis content organization.
+- **Wiki (`wiki/`)** -> canonical navigation and Diataxis content (tutorials, how-to guides, explanations, reference indexes)
+- **`rustdoc`** -> authoritative code-level API reference generated from Rust source comments
+- **`docs/`** -> canonical formal artifacts (ADRs, SOPs, validated reference/governance docs, diagrams/assets)
 
-The project therefore uses a **hub-and-artifact** model:
+This is not duplication. It is specialization by artifact type and tooling requirement.
 
-- canonical artifact lives where tooling can validate it best
-- wiki indexes, explains, and cross-links all artifacts
-- duplication is minimized to avoid drift
+## Why the Wiki Is the Canonical Knowledge Hub
 
-## Why Diataxis Is Enforced
+The wiki is the contributor-facing entry point because it provides:
 
-Diataxis prevents category drift and improves maintenance quality.
+- a progressive narrative for onboarding and architecture understanding
+- stable category-based navigation (Diataxis)
+- cross-links across tutorials, procedures, rationale, and reference registries
+- reviewable version history through the `wiki/` submodule workflow
 
-Examples of drift this avoids:
+It gives contributors one place to start while still pointing them to the correct canonical artifact for exact details.
 
-- tutorials turning into command references
+## Why Diataxis Is Enforced Strictly
+
+Diataxis is used as a maintenance discipline, not just an organizational label.
+
+Strict separation prevents predictable failure modes:
+
+- tutorials turning into policy or command dumps
 - how-to guides accumulating architecture history
-- explanations becoming operational runbooks
-- reference pages accumulating opinions and advice
+- explanations becoming runbooks
+- reference pages filling up with advice and opinion
 
-Strict category separation also makes reviews easier: reviewers can evaluate intent fit as well as accuracy.
+The result is a documentation system that matches reader intent and stays reviewable as the project grows.
 
-## Why ADRs and SOPs Stay in `docs/`
+## Why ADRs, SOPs, and Formal References Stay in `docs/`
 
-ADRs and SOPs are formal governance artifacts that benefit from machine validation (frontmatter contracts, heading checks, freshness audits, artifact reporting). The wiki exposes them via structured registries so they remain easy to discover and navigate.
+ADRs, SOPs, and formal reference artifacts benefit from machine validation and structured governance:
 
-See:
+- frontmatter/schema checks
+- SOP heading validation
+- freshness/audit reporting
+- artifact registries and consistency checks (`cargo xtask docs ...`)
 
-- [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
-- [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
-- [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
+Keeping them in `docs/` preserves those guarantees while the wiki provides discoverability and context.
 
-## Why the Wiki Is Tracked as a Git Submodule
+## Why the Wiki Is a Git Submodule
 
-GitHub wikis are separate repositories. Tracking the wiki as `wiki/` in the main repository enables:
+GitHub wikis are separate repositories. Tracking the wiki as `wiki/` inside the main repo enables contributors to:
 
-- local editing and validation
-- PR review of documentation changes alongside code changes
-- explicit pointer updates when wiki content changes
-- reproducible documentation state for contributors
+- edit and review wiki content alongside code changes
+- validate navigation/link expectations locally
+- include explicit submodule pointer updates in the same PR when behavior/docs change together
+
+This turns wiki maintenance into a normal reviewable engineering workflow.
 
 ## Consequence for Contributors
 
-A documentation change is not complete until the correct artifact and the corresponding wiki index/navigation pages are both accurate.
+A change is not complete when code compiles. It is complete when the documentation system still reflects reality across the correct surfaces:
 
-Use [Contributing Standards](Contributing-to-Docs) and [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request) for the operational workflow.
+- `rustdoc` for API semantics
+- wiki pages for reader-facing navigation, tasks, and rationale
+- `docs/` artifacts for ADR/SOP/reference governance
+
+This is why documentation updates are required in the same review workflow as material code, architecture, or process changes.
+
+## From Rationale to Action
+
+Use these pages to apply the governance model:
+
+- [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs)
+- [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+- [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)

@@ -1,10 +1,8 @@
 # Reference: Documentation Artifact Registry
 
-This page is the complete inventory and navigation registry for formal documentation artifacts across the project.
+This page is the neutral inventory and navigation registry for the project's documentation system. It records where artifacts live and how the wiki's Diataxis pages connect to canonical code- and repo-native documentation sources.
 
-It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, and repo-native governance artifacts.
-
-## 1. Wiki Diataxis Content (Canonical Navigation Layer)
+## 1. Wiki Diataxis Content (Canonical Navigation and Narrative Layer)
 
 ### Tutorials
 
@@ -13,7 +11,7 @@ It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, an
 - [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
 - [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
 
-### How-to Guides
+### How-To Guides
 
 - [How-To Guides](How-To-Guides)
 - [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
@@ -27,6 +25,7 @@ It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, an
 - [Explanations](Explanations)
 - [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
 - [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- [Explanation: Technology Choices and Tooling Ecosystem](Explanation-Technology-Choices-and-Tooling-Ecosystem)
 - [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
 - [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
 
@@ -40,60 +39,61 @@ It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, an
 - [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
 - [Reference: Commands and Verification](Reference-Commands-and-Verification)
 - [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
+- [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
 
-## 2. Rust API Reference (`rustdoc`)
+### Contributor / governance entry page
 
-Authoritative API docs are generated from Rust code comments.
+- [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs)
 
-Primary entrypoint:
+## 2. Rust API Reference (`rustdoc`) (Authoritative Code-Level Reference)
 
-- `cargo doc --workspace --no-deps` -> local `target/doc/index.html`
+Authoritative API docs are generated from Rust source comments.
 
-Primary crates:
+Primary local entrypoint:
+
+- `cargo doc --workspace --no-deps` -> `target/doc/index.html`
+
+Primary crates commonly used as entry points:
 
 - `site`
 - `desktop_runtime`
 - `platform_host`
 - `platform_storage`
-- `xtask` (tooling behavior reference)
+- `xtask`
 
-## 3. Formal Decisions (Repo ADRs)
+## 3. Formal Decisions (ADRs)
 
 Canonical directory:
 
 - [`docs/adr/`](https://github.com/justinrayshort/os/tree/main/docs/adr)
 
-Indexed in wiki:
+Wiki registry:
 
 - [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
 
-## 4. Formal Operational Procedures (Repo SOPs)
+## 4. Formal Operational Procedures (SOPs / Runbooks)
 
 Canonical directory:
 
 - [`docs/sop/`](https://github.com/justinrayshort/os/tree/main/docs/sop)
 
-Indexed in wiki:
+Wiki registry:
 
 - [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
-- includes the UI design conformance review SOP (Apple HIG + Fluent integration)
 
-## 5. Repo-Native Reference and Governance Docs
+## 5. Repo-Native Reference and Governance Artifacts
 
 Canonical directory:
 
 - [`docs/reference/`](https://github.com/justinrayshort/os/tree/main/docs/reference)
 
-Notable references:
+Includes (non-exhaustive examples):
 
-- desktop shell HIG + Fluent conformance checklist
-- documentation contracts
-- ownership/lifecycle states
-- toolchain and validation pipeline
-- command entry points
-- performance engineering and benchmarking strategy
-- documentation strategy and metrics
-- OpenAPI assets (`docs/reference/openapi/`)
+- command entry points and verification references
+- performance engineering and benchmarking guidance
+- documentation strategy/contracts/metrics
+- UI design-system and HIG/Fluent conformance materials
+- OpenAPI assets under `docs/reference/openapi/`
 
 Related wiki indexes:
 
@@ -102,21 +102,23 @@ Related wiki indexes:
 
 ## 6. Diagram and Design Assets
 
-Canonical directory:
+Canonical directories:
 
 - [`docs/assets/`](https://github.com/justinrayshort/os/tree/main/docs/assets)
+- [`docs/reference/openapi/`](https://github.com/justinrayshort/os/tree/main/docs/reference/openapi)
 
-Wiki-rendered architecture diagrams:
+Wiki access pages:
 
 - [Reference: System Diagrams](Reference-System-Diagrams)
+- [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
 
-## 7. Maintenance Requirements for This Registry
+## 7. Registry Maintenance Rules
 
-Update this page when any of the following happens:
+Update this registry when any of the following changes:
 
-- a wiki page is added/removed/renamed
-- a new ADR or SOP is added
-- a new formal artifact directory is introduced
-- canonical documentation storage rules change
+- a wiki page is added, removed, or renamed
+- a new ADR, SOP, or formal reference artifact class is introduced
+- canonical storage rules change
+- major contributor navigation pages are reorganized
 
-This page should remain complete and neutral; it is not a tutorial or policy page.
+This page is a reference inventory. Keep it complete and neutral (not tutorial, how-to, or explanation content).

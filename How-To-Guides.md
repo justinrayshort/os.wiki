@@ -1,30 +1,56 @@
 # How-To Guides
 
-How-to guides are task-oriented procedures for readers who already understand the basics and need to accomplish a concrete job.
+How-to guides are task-focused procedures for contributors who already understand the project's basics and need to accomplish a specific development, debugging, verification, or documentation job.
 
-## Category Boundary
+## When to Use This Category
 
-A how-to guide must:
+Use a how-to guide when you are asking:
 
-- be organized around an outcome
-- use explicit steps and validation checks
-- include recovery or rollback notes when failure is likely
-- link to [Reference](API-Reference-(rustdoc)) for exact facts and [Explanations](Explanations) for rationale
+- "How do I run the right verification workflow for this change?"
+- "How do I add a new desktop app or wire it into the runtime?"
+- "How do I investigate persistence behavior and explorer state?"
+- "How do I update docs in the same PR without missing required artifacts?"
 
-A how-to guide must not become a long-form design narrative or a beginner tutorial.
+If you are still building your mental model, complete the [Tutorials](Tutorials) and read the [Explanations](Explanations) first.
 
-## Available How-To Guides
+## Guide Index by Job
+
+### Verification and release-readiness
 
 - [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
 - [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
+
+### Feature integration and implementation work
+
 - [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
+
+### Debugging and investigation
+
 - [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State)
+
+### Documentation and governance workflow
+
 - [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
 
-## Typical Use Cases
+## Category Boundary (Strict)
 
-- before opening a PR
-- when investigating or validating a performance regression
-- when adding a new app to the desktop shell
-- when debugging browser persistence behavior
-- when updating ADRs/SOPs/runbooks with code changes
+A how-to guide should:
+
+- target one concrete outcome
+- provide explicit steps and validation checks
+- include failure handling or recovery guidance when relevant
+- link to [Reference](API-Reference-(rustdoc)) for exact facts and [Explanations](Explanations) for rationale
+- use the shared instructional template (`Outcome`, `Entry Criteria`, `Procedure`, `Validation`, `Next Steps`)
+
+A how-to guide should not:
+
+- become a beginner tutorial
+- carry broad architectural history
+- duplicate API or registry data maintained in reference pages
+
+## Common Starting Points
+
+- Preparing a PR -> [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- Adding runtime functionality -> [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
+- Investigating storage behavior -> [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State)
+- Updating docs with code changes -> [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)

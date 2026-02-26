@@ -1,46 +1,71 @@
 # How to Run Local Verification and Docs Checks
 
-Use this guide to run the project's standard verification workflows before opening or updating a pull request.
-
 ## Outcome
 
-You run the appropriate combination of Rust checks, docs checks, and rustdoc validation for your change scope.
+You will run the appropriate local verification workflow for your change scope and confirm whether the repository passes the required Rust, docs, and wiki checks before opening or updating a pull request.
 
-## Quick Selection
+Observable outcome:
 
-- Small code change -> `cargo verify-fast`
-- Larger/merge-ready change -> `cargo verify`
-- Docs-focused change -> docs commands below (plus rustdoc checks if APIs/examples changed)
-- Wiki edit -> always include `cargo xtask docs wiki`
+- you can select the correct verification entry point (`verify-fast`, `verify`, or explicit docs checks)
+- required commands complete successfully for your change scope
+- you can identify and triage failures to the correct subsystem (wiki/docs/rustdoc/code)
 
-## Prerequisites
+## Entry Criteria
+
+### Prior Knowledge
+
+- basic Cargo command usage
+- basic understanding of your change scope (code, docs, wiki, performance, or mixed)
+- recommended: read [Reference: Commands and Verification](Reference-Commands-and-Verification)
+
+### Environment Setup
+
+- terminal opened at the repository root (`/Users/justinshort/os`)
+- repository checkout is up to date enough to run local checks
+- wiki submodule initialized if your change touches wiki/docs content
+
+### Dependencies
 
 - Rust toolchain installed
-- wiki submodule initialized when docs/wiki content is involved
+- repo aliases/xtask available from the workspace (default in this repository)
+- optional web tooling if you plan to run `cargo web-check` / `cargo web-build`
+
+## Procedure
+
+### Step 1: Initialize wiki content when docs/wiki are in scope
+
+If your change touches wiki or documentation artifacts, initialize the wiki submodule first:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-## Standard Fast Path (Recommended)
+### Step 2: Select the verification path for your change scope
+
+Use this selection logic:
+
+- small code change -> `cargo verify-fast`
+- larger / merge-ready change -> `cargo verify`
+- docs-focused change -> explicit docs checks below (plus rustdoc checks if APIs/examples changed)
+- wiki edit -> always include `cargo xtask docs wiki`
+
+### Step 3: Run the standard fast path (recommended for many changes)
 
 ```bash
 cargo verify-fast
 ```
 
-Use when you want the project's normal fast verification entry point without manually choosing individual checks.
+Use this when you want the project's normal fast confidence check without manually choosing each sub-command.
 
-## Full Verification (Pre-merge / Higher Confidence)
+### Step 4: Run full verification when higher confidence is required
 
 ```bash
 cargo verify
 ```
 
-Use when behavior changed materially, when preparing for review, or when you need the full project workflow.
+Use this for material behavior changes, pre-merge confidence, or when reviewers expect a full local pass.
 
-## Docs-Focused Validation (Explicit)
-
-Run from the repository root:
+### Step 5: Run explicit docs validation when docs/wiki are part of the change
 
 ```bash
 cargo xtask docs wiki
@@ -49,13 +74,13 @@ cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
 
-### When to add targeted docs checks
+Add targeted docs checks when needed:
 
 - Mermaid changed -> `cargo xtask docs mermaid`
-- OpenAPI spec changed -> `cargo xtask docs openapi`
-- Audit artifact needed -> `cargo xtask docs audit-report --output .artifacts/docs-audit.json`
+- OpenAPI changed -> `cargo xtask docs openapi`
+- audit artifact needed -> `cargo xtask docs audit-report --output .artifacts/docs-audit.json`
 
-## Core Cargo Checks (When You Need Granular Control)
+### Step 6: Run granular Rust checks when you need targeted triage
 
 ```bash
 cargo check --workspace
@@ -64,7 +89,9 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets
 ```
 
-## Prototype/Web-Specific Commands
+Use these when you need to isolate a failing sub-step or confirm a specific category of correctness/style checks.
+
+### Step 7: Run prototype/web checks when your change affects the browser app
 
 ```bash
 cargo web-check
@@ -72,16 +99,35 @@ cargo web-build
 cargo dev build
 ```
 
-See [Reference: Commands and Verification](Reference-Commands-and-Verification) for the command catalog and when to use each entry point.
+Use these when your change touches the web build, WASM integration, or browser-facing runtime behavior.
 
-## Failure Triage
+### Step 8: Triage failures to the right subsystem
 
-- `docs wiki` failure -> missing/renamed required wiki pages or sidebar/home content drift
-- `docs all` failure -> docs frontmatter, links, SOP headings, Mermaid/OpenAPI validation
-- `cargo doc` / doctest failure -> broken intra-doc links or stale examples
-- `verify-fast` / `verify` failure -> inspect the first failing sub-step and rerun targeted commands
+Use this quick map:
 
-## Related Pages
+- `cargo xtask docs wiki` failure -> wiki structure/navigation requirements drifted (including required tutorial/how-to template headings)
+- `cargo xtask docs all` failure -> docs contracts/frontmatter/links/SOP/OpenAPI/Mermaid validation
+- `cargo doc` / doctest failure -> stale `rustdoc`, broken intra-doc links, or example issues
+- `verify-fast` / `verify` failure -> inspect the first failing sub-step and rerun the targeted command
 
-- [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
-- [Reference: Commands and Verification](Reference-Commands-and-Verification)
+## Validation
+
+Confirm completion using the checks that match your selected path:
+
+1. Selected commands exit with code `0`.
+   - Expected result: no failing sub-steps in the path you chose (`verify-fast`, `verify`, or explicit checks).
+2. If you ran docs commands, `cargo xtask docs wiki` and `cargo xtask docs all` report success.
+   - Expected result: `xtask` prints `OK` for each command.
+3. If you ran rustdoc validation, `cargo doc --workspace --no-deps` and `cargo test --workspace --doc` complete successfully.
+   - Expected result: no fatal rustdoc errors or doctest failures.
+4. If you ran web checks, the web build commands complete successfully.
+   - Expected result: `cargo web-check` / `cargo web-build` / `cargo dev build` exit with code `0`.
+5. You can state which path you ran and why.
+   - Expected result: a concise note such as "docs-only change -> ran `docs wiki`, `docs all`, rustdoc build/doctests`."
+
+## Next Steps
+
+- If you are preparing a docs-inclusive PR: [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+- If you are doing performance work: [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
+- If you need exact command catalog details: [Reference: Commands and Verification](Reference-Commands-and-Verification)
+- For the rationale behind docs workflow strictness: [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)

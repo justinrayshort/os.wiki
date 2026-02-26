@@ -1,14 +1,13 @@
 # OS Wiki
 
-This page is a compatibility entry point for repository-name wiki URLs.
+This page exists as a compatibility landing page for repository-name wiki URLs.
 
-Use [Home](Home) for the canonical landing page and full navigation.
+Use [Home](Home) for the canonical entry point and the recommended contributor reading path.
 
-## Quick Links
+## Jump to Category
 
-- [Home](Home)
 - [Tutorials](Tutorials)
-- [How-To Guides](How-To-Guides)
 - [Explanations](Explanations)
-- [Reference (API + Architecture + Operations)](API-Reference-(rustdoc))
+- [How-To Guides](How-To-Guides)
+- [Reference](API-Reference-(rustdoc))
 - [Contributing Standards](Contributing-to-Docs)

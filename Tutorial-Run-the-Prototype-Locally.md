@@ -1,21 +1,39 @@
 # Tutorial: Run the Prototype Locally
 
-Goal: start the browser prototype, open a few desktop apps, and confirm the main shell/persistence workflow is working on your machine.
+## Outcome
 
-## What You Will Learn
+You will start the local browser prototype, open multiple desktop apps, and verify that deep-link bootstrapping and basic shell behavior work on your machine.
 
-- how to start the local WASM/Leptos dev server
-- how the desktop shell boots in the browser
-- how deep links open apps (`?open=...`)
-- where to look next in the docs for architecture and reference details
+Observable outcome:
 
-## Prerequisites
+- the local dev server starts successfully
+- the desktop shell loads in a browser
+- launcher apps open in desktop windows
+- deep-link URLs (`?open=...` / hash variants) open the expected targets
+
+## Entry Criteria
+
+### Prior Knowledge
+
+- basic terminal usage
+- basic Rust/Cargo command usage
+- no project-specific architecture knowledge is required
+
+### Environment Setup
+
+- repository checkout available locally
+- terminal opened at the repository root (`/Users/justinshort/os`)
+- browser available for local testing
+
+### Dependencies
 
 - Rust toolchain installed
-- `wasm32-unknown-unknown` target and `trunk` (or use `cargo setup-web`)
-- repository checkout
+- `wasm32-unknown-unknown` target and web tooling (`trunk`), or use `cargo setup-web`
+- git submodules available (for full docs workspace consistency)
 
-## Step 1: Prepare the Environment
+## Procedure
+
+### Step 1: Prepare the environment
 
 From the repository root:
 
@@ -24,9 +42,9 @@ git submodule update --init --recursive
 cargo setup-web
 ```
 
-The submodule step ensures the wiki content is available locally as part of the full documentation workspace.
+This initializes the wiki submodule and installs/checks the web build prerequisites used by the prototype workflow.
 
-## Step 2: Start the Prototype
+### Step 2: Start the prototype
 
 Use the foreground dev workflow:
 
@@ -41,18 +59,18 @@ cargo dev start
 cargo dev status
 ```
 
-## Step 3: Open the Desktop Shell
+### Step 3: Open the desktop shell
 
 Open the local URL shown by the dev server (typically a `trunk` local address).
 
-Confirm the desktop shell loads and you can open launcher entries such as:
+Confirm the desktop shell loads and that you can open launcher entries such as:
 
 - Calculator
 - Explorer
 - Notepad
 - Terminal
 
-## Step 4: Try Deep Links
+### Step 4: Try deep links
 
 Open URLs that trigger desktop windows from the query/hash parser in `crates/site/src/web_app.rs`.
 
@@ -63,9 +81,7 @@ Examples:
 - `/?open=notes:hello-world&open=terminal`
 - `/#/open/notes:hello-world`
 
-Expected result: the shell applies the deep link and opens corresponding windows.
-
-## Step 5: Verify Canonical Routes Link Back into the Desktop
+### Step 5: Verify canonical routes link back into the desktop
 
 Visit a canonical route (placeholder content today):
 
@@ -74,18 +90,34 @@ Visit a canonical route (placeholder content today):
 
 Use the "Open in Desktop" link to confirm the route maps back to deep-link targets.
 
-## Step 6: Build a Mental Model
+### Step 6: Capture the mental model you just exercised
 
-You just exercised this flow:
+You have now used this path:
 
-1. `site` parses URL deep links
-2. `desktop_runtime` receives `DesktopAction::ApplyDeepLink`
-3. reducer emits effects and opens windows
-4. runtime persistence hooks save layout/theme/history via browser storage helpers
+1. `site` parses URL/deep-link input.
+2. `desktop_runtime` receives `DesktopAction::ApplyDeepLink`.
+3. The reducer opens windows and emits runtime effects.
+4. Runtime persistence hooks save layout/theme/history via browser storage helpers.
 
-Read [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End) next to inspect the code path.
+## Validation
 
-## Troubleshooting (Basic)
+Run this validation in the browser and terminal before moving on:
 
-- Build/tooling issues: see [Reference: Commands and Verification](Reference-Commands-and-Verification)
-- Docs/workflow checks before a PR: see [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+1. Confirm the dev command is still running without fatal errors.
+   - Expected result: `cargo dev` remains active (or `cargo dev status` reports the managed process as running).
+2. Open at least two launcher apps from the desktop shell.
+   - Expected result: separate windows appear and can be focused/moved.
+3. Load `/?open=calculator`.
+   - Expected result: Calculator opens automatically on shell load.
+4. Load `/?open=explorer,terminal`.
+   - Expected result: both Explorer and Terminal windows open.
+5. Visit `/notes/example-note` (or `/projects/example-project`) and click "Open in Desktop".
+   - Expected result: browser navigation returns to the desktop route and opens the corresponding app target.
+
+If any of these fail, use [Reference: Commands and Verification](Reference-Commands-and-Verification) to check command entry points and [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks) for targeted validation.
+
+## Next Steps
+
+- Continue the tutorial sequence: [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
+- Build the architectural mental model behind what you just observed: [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
+- If your immediate goal is contributor verification workflows, switch to: [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)

@@ -8,6 +8,7 @@ This page indexes source-controlled design and supporting artifacts used to unde
 - operational procedures (SOPs)
 - diagrams (Mermaid sources and rendered wiki diagrams)
 - interface/spec artifacts (OpenAPI)
+- UI design-system references (shell tokens, iconography, theming guidance)
 - documentation contracts and governance references
 
 ## Diagrams (Source Assets)
@@ -25,6 +26,12 @@ Wiki-hosted diagrams (reference renderings and additional architecture views):
 - Directory: [`docs/reference/openapi/`](https://github.com/justinrayshort/os/tree/main/docs/reference/openapi)
 - Current spec: [`docs/reference/openapi/site-api.openapi.yaml`](https://github.com/justinrayshort/os/blob/main/docs/reference/openapi/site-api.openapi.yaml)
 - README: [`docs/reference/openapi/README.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/openapi/README.md)
+
+## UI Design System Artifacts
+
+- Shell Fluent Modern design-system reference: [`docs/reference/desktop-shell-fluent-modern-design-system.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/desktop-shell-fluent-modern-design-system.md)
+- Centralized shell icon abstraction (Fluent UI System Icons mapping): [`crates/desktop_runtime/src/icons.rs`](https://github.com/justinrayshort/os/blob/main/crates/desktop_runtime/src/icons.rs)
+- Shell theme tokens and component styling overrides: [`crates/site/src/theme_shell.css`](https://github.com/justinrayshort/os/blob/main/crates/site/src/theme_shell.css)
 
 ## Documentation Governance and Contracts (Formal Reference)
 

@@ -1,44 +1,66 @@
 # Explanation: Documentation Architecture and Governance
 
+This page explains why the project uses a split documentation system while still treating the wiki as the canonical knowledge hub.
+
+## Why the Wiki Is the Primary Knowledge Hub
+
+Readers need one stable entry point. The wiki provides:
+
+- persistent human-readable navigation
+- cross-linking across tutorials, how-to guides, explanations, and reference indexes
+- version-controlled history through the `wiki/` submodule
+- review visibility in the same PRs as code changes
+
+Without a hub, knowledge fragments across README files, source comments, and governance docs.
+
+## Why the System Is Split Instead of Duplicated
+
+Different documentation artifacts have different technical constraints:
+
+- `rustdoc` is best for API signatures, item docs, and doctestable examples because it is generated from code comments.
+- `docs/` is best for ADRs, SOPs, and contract-validated documents because `cargo xtask docs` enforces metadata and structure.
+- The wiki is best for reader-oriented navigation and Diataxis content organization.
+
+The project therefore uses a **hub-and-artifact** model:
+
+- canonical artifact lives where tooling can validate it best
+- wiki indexes, explains, and cross-links all artifacts
+- duplication is minimized to avoid drift
+
 ## Why Diataxis Is Enforced
 
-Diataxis prevents category drift. Without hard boundaries, reference pages become tutorials, SOPs become explanations, and operational reliability degrades because readers cannot tell whether a page is normative or informative.
+Diataxis prevents category drift and improves maintenance quality.
 
-## Why Documentation-as-Code Is Enforced
+Examples of drift this avoids:
 
-Documentation failures are production failures when they cause incorrect operations, invalid assumptions, or delayed recovery. Co-locating documentation with code ensures behavioral changes and knowledge changes travel together in review.
+- tutorials turning into command references
+- how-to guides accumulating architecture history
+- explanations becoming operational runbooks
+- reference pages accumulating opinions and advice
 
-## Why Frontmatter Contracts Exist in `docs/`
+Strict category separation also makes reviews easier: reviewers can evaluate intent fit as well as accuracy.
 
-Ownership, lifecycle status, and invariants are governance signals. They enable automated freshness checks, review routing, and long-horizon maintainability for the repo-native governance corpus.
+## Why ADRs and SOPs Stay in `docs/`
 
-## Why the `rustdoc` + Wiki Split Exists
+ADRs and SOPs are formal governance artifacts that benefit from machine validation (frontmatter contracts, heading checks, freshness audits, artifact reporting). The wiki exposes them via structured registries so they remain easy to discover and navigate.
 
-Different documentation intents age at different rates:
+See:
 
-- API signatures and type contracts change with code and should be generated directly from code comments (`rustdoc`).
-- Tutorials/how-to/explanations need reader-centric navigation and lightweight editing in the GitHub Wiki.
-- Governance and operational controls (contracts, SOPs, ADRs, validation design) belong in the main repo and remain machine-validated via `cargo xtask docs`.
+- [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
+- [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+- [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
 
-This split reduces duplication while preserving reviewability.
+## Why the Wiki Is Tracked as a Git Submodule
 
-## Why the Wiki Is Versioned as a Submodule
+GitHub wikis are separate repositories. Tracking the wiki as `wiki/` in the main repository enables:
 
-The wiki is a separate Git repository, but documentation still needs to be reviewed with code changes. Tracking it as the `wiki/` submodule keeps wiki content visible in local workflows, allows validation of required pages/navigation, and makes wiki pointer updates explicit in pull requests.
+- local editing and validation
+- PR review of documentation changes alongside code changes
+- explicit pointer updates when wiki content changes
+- reproducible documentation state for contributors
 
-## Failure Modes This System Addresses
+## Consequence for Contributors
 
-- Orphaned procedures with no owner
-- Stale recovery docs that still pass manual review
-- Mixed-intent pages (tutorial + reference + explanation in one file)
-- Drift between hand-written API reference and real code
-- Wiki pages that describe workflows but are not reviewed with code changes
-- Broken internal links after refactors
-- Diagram drift when screenshots replace source diagrams
+A documentation change is not complete until the correct artifact and the corresponding wiki index/navigation pages are both accurate.
 
-## Evolution Strategy
-
-- Expand generated references as the codebase grows (`rustdoc`, OpenAPI, CLI help, schema exports).
-- Expand ownership vocabulary and CODEOWNERS mapping when teams formalize.
-- Feed audit reports into dashboards for trend analysis.
-- Add additional wiki structure checks as new documentation categories/pages become required.
+Use [Contributing Standards](Contributing-to-Docs) and [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request) for the operational workflow.

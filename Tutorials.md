@@ -1,21 +1,32 @@
 # Tutorials
 
-Tutorials are learning-oriented walkthroughs that help a reader complete a meaningful outcome for the first time.
+Tutorials are guided learning paths for readers who want to understand the system by completing a meaningful outcome for the first time.
 
-## Authoring Rules
+## Category Boundary
 
-- Start with a concrete goal and prerequisites.
-- Keep the happy path linear.
-- Defer deep rationale to [Explanations](Explanations).
-- Link API details to [API Reference (rustdoc)](API-Reference-(rustdoc)) instead of copying signatures.
+A tutorial page must:
 
-## Suggested Tutorial Topics
+- have a clear end goal
+- be linear and finishable
+- explain enough context to keep a beginner moving
+- defer exhaustive details to [Reference](API-Reference-(rustdoc)) and deeper rationale to [Explanations](Explanations)
 
-- First local prototype run
-- First app/window integration
-- First persistence-backed feature
-- First documentation change spanning rustdoc and wiki
+A tutorial page must not become a policy page, runbook, or API catalog.
+
+## Recommended Sequence
+
+1. [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
+2. [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
+3. [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
 
 ## Available Tutorials
 
-- [First Documentation Change](Tutorial-First-Documentation-Change)
+- [Tutorial: Run the Prototype Locally](Tutorial-Run-the-Prototype-Locally)
+- [Tutorial: Trace a Desktop Action End to End](Tutorial-Trace-a-Desktop-Action-End-to-End)
+- [Tutorial: First Documentation Change](Tutorial-First-Documentation-Change)
+
+## Related Categories
+
+- [How-To Guides](How-To-Guides) for task execution after onboarding
+- [Explanations](Explanations) for design rationale
+- [Reference](API-Reference-(rustdoc)) for exact commands, architecture maps, and artifact indexes

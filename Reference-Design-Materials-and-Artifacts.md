@@ -1,0 +1,50 @@
+# Reference: Design Materials and Artifacts
+
+This page indexes source-controlled design and supporting artifacts used to understand and maintain the system.
+
+## Artifact Categories
+
+- architecture decisions (ADRs)
+- operational procedures (SOPs)
+- diagrams (Mermaid sources and rendered wiki diagrams)
+- interface/spec artifacts (OpenAPI)
+- documentation contracts and governance references
+
+## Diagrams (Source Assets)
+
+Repo-native diagram sources:
+
+- [`docs/assets/diagrams/documentation-change-flow.mmd`](https://github.com/justinrayshort/os/blob/main/docs/assets/diagrams/documentation-change-flow.mmd)
+
+Wiki-hosted diagrams (reference renderings and additional architecture views):
+
+- [Reference: System Diagrams](Reference-System-Diagrams)
+
+## OpenAPI Artifacts
+
+- Directory: [`docs/reference/openapi/`](https://github.com/justinrayshort/os/tree/main/docs/reference/openapi)
+- Current spec: [`docs/reference/openapi/site-api.openapi.yaml`](https://github.com/justinrayshort/os/blob/main/docs/reference/openapi/site-api.openapi.yaml)
+- README: [`docs/reference/openapi/README.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/openapi/README.md)
+
+## Documentation Governance and Contracts (Formal Reference)
+
+- [`docs/reference/documentation-contracts.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/documentation-contracts.md)
+- [`docs/reference/owners-and-lifecycle.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/owners-and-lifecycle.md)
+- [`docs/reference/documentation-toolchain-and-ci.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/documentation-toolchain-and-ci.md)
+- [`docs/reference/documentation-metrics.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/documentation-metrics.md)
+- [`docs/reference/rustdoc-and-github-wiki-documentation-strategy.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/rustdoc-and-github-wiki-documentation-strategy.md)
+
+## ADR and SOP Registries
+
+Use the dedicated registry pages for structured access:
+
+- [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
+- [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+
+## Maintenance Rule
+
+When adding a new design/support artifact:
+
+1. store the canonical file in the appropriate repo directory (`docs/assets`, `docs/reference/openapi`, `docs/adr`, `docs/sop`, etc.)
+2. add or update the relevant wiki reference page
+3. update [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry) if the artifact changes the overall inventory

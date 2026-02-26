@@ -1,20 +1,24 @@
 # Explanations
 
-Explanations describe why the system is designed the way it is, including constraints, tradeoffs, and historical context.
+Explanations describe why the system is designed the way it is. They provide conceptual models, tradeoffs, and rationale.
 
-## Authoring Rules
+## Category Boundary
 
-- Focus on rationale, not step-by-step instructions.
-- Link procedures to [How-To Guides](How-To-Guides) and learning flows to [Tutorials](Tutorials).
-- Reference concrete APIs via [API Reference (rustdoc)](API-Reference-(rustdoc)) when discussing implementation details.
+An explanation page should:
 
-## Suggested Explanation Topics
+- clarify architectural intent and constraints
+- compare alternatives where helpful
+- link to formal decisions in [ADR Register](Reference-Architecture-Decision-Records)
+- link procedural steps to [How-To Guides](How-To-Guides)
 
-- Desktop runtime reducer architecture
-- Browser storage layering strategy
-- UI composition boundaries between `site` and `desktop_runtime`
-- Documentation architecture (rustdoc + wiki + CI)
+An explanation page should not provide a step-by-step operational checklist.
 
 ## Available Explanations
 
-- [Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
+- [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
+- [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
+
+## Decision Records and Procedures
+
+Formal architectural decisions and operational procedures are indexed under [Reference](API-Reference-(rustdoc)) to keep explanations narrative and non-normative.

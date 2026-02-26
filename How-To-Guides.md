@@ -1,21 +1,28 @@
 # How-To Guides
 
-How-to guides are task-oriented procedures for readers who already know the system and need to solve a specific problem.
+How-to guides are task-oriented procedures for readers who already understand the basics and need to accomplish a concrete job.
 
-## Authoring Rules
+## Category Boundary
 
-- Name the page by outcome (for example, "Add a desktop app tile").
-- Use imperative steps.
-- Include validation and rollback/recovery steps when relevant.
-- Link to [API Reference (rustdoc)](API-Reference-(rustdoc)) for exact types/functions.
+A how-to guide must:
 
-## Suggested Guide Topics
+- be organized around an outcome
+- use explicit steps and validation checks
+- include recovery or rollback notes when failure is likely
+- link to [Reference](API-Reference-(rustdoc)) for exact facts and [Explanations](Explanations) for rationale
 
-- Add a new desktop app module
-- Persist app state with `platform_storage`
-- Add a deep-link target
-- Update rustdoc and wiki in the same PR
+A how-to guide must not become a long-form design narrative or a beginner tutorial.
 
 ## Available How-To Guides
 
-- [Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+- [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
+- [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State)
+- [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
+
+## Typical Use Cases
+
+- before opening a PR
+- when adding a new app to the desktop shell
+- when debugging browser persistence behavior
+- when updating ADRs/SOPs/runbooks with code changes

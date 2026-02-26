@@ -33,7 +33,8 @@ Wiki-hosted diagrams (reference renderings and additional architecture views):
 - Shell HIG + Fluent conformance checklist (objective status + acceptance criteria): [`docs/reference/desktop-shell-hig-fluent-conformance-checklist.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/desktop-shell-hig-fluent-conformance-checklist.md)
 - UI design conformance review SOP (repeatable audit/change-control procedure): [`docs/sop/ui-design-conformance-review-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/ui-design-conformance-review-sop.md)
 - Centralized shell icon abstraction (Fluent UI System Icons mapping): [`crates/desktop_runtime/src/icons.rs`](https://github.com/justinrayshort/os/blob/main/crates/desktop_runtime/src/icons.rs)
-- Shell theme tokens and component styling overrides: [`crates/site/src/theme_shell.css`](https://github.com/justinrayshort/os/blob/main/crates/site/src/theme_shell.css)
+- Shell theme tokens and component styling overrides (including taskbar/start/menu/tray/clock state + metric tokenization for Fluent Modern): [`crates/site/src/theme_shell.css`](https://github.com/justinrayshort/os/blob/main/crates/site/src/theme_shell.css)
+- Theme accessibility preference controls (taskbar tray high-contrast + reduced-motion toggles backed by reducer state/persistence): [`crates/desktop_runtime/src/components.rs`](https://github.com/justinrayshort/os/blob/main/crates/desktop_runtime/src/components.rs), [`crates/desktop_runtime/src/reducer.rs`](https://github.com/justinrayshort/os/blob/main/crates/desktop_runtime/src/reducer.rs)
 
 ## Documentation Governance and Contracts (Formal Reference)
 

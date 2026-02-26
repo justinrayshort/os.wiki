@@ -41,6 +41,7 @@ Current major workspace components:
 
 - [How-To Guides](How-To-Guides)
 - [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
 - [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
 - [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
 
@@ -49,6 +50,7 @@ Current major workspace components:
 - [Explanations](Explanations)
 - [System Architecture Overview](Explanation-System-Architecture-Overview)
 - [Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- [Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
 - [Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
 
 ### Find canonical references and formal artifacts
@@ -58,6 +60,7 @@ Current major workspace components:
 - [System Diagrams](Reference-System-Diagrams)
 - [Architecture Decision Records (ADR) Register](Reference-Architecture-Decision-Records)
 - [Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+- [Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
 - [Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)
 
 ## Diataxis Classification (Strict Separation)

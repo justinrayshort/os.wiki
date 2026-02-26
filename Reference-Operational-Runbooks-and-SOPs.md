@@ -13,6 +13,7 @@ This page is the operational-procedure registry for the project. Formal SOP sour
 | --- | --- | --- | --- |
 | SOP: Documentation System Operation and Governance | Authoring, validating, reviewing, and auditing docs across rustdoc/wiki/`docs` surfaces | `architecture-owner` | [`docs/sop/documentation-system-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/documentation-system-sop.md) |
 | SOP: Quarterly Documentation Audit | Quarterly audit workflow and artifact generation (`.artifacts/docs-audit.json`) | `platform-team` | [`docs/sop/quarterly-documentation-audit.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/quarterly-documentation-audit.md) |
+| SOP: Performance Engineering and Regression Validation | Repeatable profiling/benchmarking workflow with correctness validation and regression comparison | `platform-team` | [`docs/sop/performance-engineering-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/performance-engineering-sop.md) |
 | SOP Template | Required structure for future SOPs | `architecture-owner` | [`docs/sop/sop-template.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/sop-template.md) |
 
 ## Operational Reference (Non-SOP but Used During Development)
@@ -20,6 +21,7 @@ This page is the operational-procedure registry for the project. Formal SOP sour
 These wiki/how-to pages are practical runbooks for day-to-day engineering work:
 
 - [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
 - [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State)
 - [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
 
@@ -37,3 +39,4 @@ As the project moves beyond prototype stage, add formal runbooks (and index them
 - incident response and rollback workflows
 - browser compatibility certification matrix execution
 - storage migration rollout and recovery steps
+- controlled benchmark environment operation and artifact publishing (if/when introduced)

@@ -39,6 +39,7 @@ Open `target/doc/index.html` locally.
 - [Reference: System Diagrams](Reference-System-Diagrams)
 - [Reference: Architecture Decision Records (ADR)](Reference-Architecture-Decision-Records)
 - [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+- [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
 - [Reference: Commands and Verification](Reference-Commands-and-Verification)
 - [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
 - [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)

@@ -13,6 +13,7 @@
 
 - [How-To Guides](How-To-Guides)
 - [Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- [Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
 - [Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
 - [Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State)
 - [Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
@@ -22,6 +23,7 @@
 - [Explanations](Explanations)
 - [System Architecture Overview](Explanation-System-Architecture-Overview)
 - [Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- [Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
 - [Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
 
 ### API Reference / Reference
@@ -31,6 +33,7 @@
 - [System Diagrams](Reference-System-Diagrams)
 - [Architecture Decision Records (ADR) Register](Reference-Architecture-Decision-Records)
 - [Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+- [Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
 - [Commands and Verification](Reference-Commands-and-Verification)
 - [Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
 - [Documentation Artifact Registry](Reference-Documentation-Artifact-Registry)

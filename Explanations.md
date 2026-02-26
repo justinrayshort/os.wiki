@@ -17,6 +17,7 @@ An explanation page should not provide a step-by-step operational checklist.
 
 - [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
 - [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
 - [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
 
 ## Decision Records and Procedures

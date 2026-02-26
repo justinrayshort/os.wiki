@@ -17,6 +17,7 @@ It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, an
 
 - [How-To Guides](How-To-Guides)
 - [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)
+- [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
 - [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App)
 - [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State)
 - [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
@@ -26,6 +27,7 @@ It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, an
 - [Explanations](Explanations)
 - [Explanation: System Architecture Overview](Explanation-System-Architecture-Overview)
 - [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model)
+- [Explanation: Performance Engineering Strategy](Explanation-Performance-Engineering-Strategy)
 - [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)
 
 ### Reference
@@ -35,6 +37,7 @@ It is the wiki-level index that ties together `rustdoc`, wiki Diataxis pages, an
 - [Reference: System Diagrams](Reference-System-Diagrams)
 - [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records)
 - [Reference: Operational Runbooks and SOPs](Reference-Operational-Runbooks-and-SOPs)
+- [Reference: Performance Engineering and Baselines](Reference-Performance-Engineering-and-Baselines)
 - [Reference: Commands and Verification](Reference-Commands-and-Verification)
 - [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
 
@@ -86,6 +89,7 @@ Notable references:
 - ownership/lifecycle states
 - toolchain and validation pipeline
 - command entry points
+- performance engineering and benchmarking strategy
 - documentation strategy and metrics
 - OpenAPI assets (`docs/reference/openapi/`)
 

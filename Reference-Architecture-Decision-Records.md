@@ -14,6 +14,7 @@ This page is the wiki registry for formal architecture decisions. ADR source fil
 | ADR-0001 | Accepted | Documentation architecture | Adopts the documentation system (Diataxis + docs-as-code + governance validation). | [`docs/adr/ADR-0001-documentation-system-adoption.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0001-documentation-system-adoption.md) |
 | ADR-0002 | Proposed (frontmatter `draft`) | Platform / host boundary | Defines a unified browser host abstraction (`platform_host` / planned `platform_host_web`) with staged migration and compatibility invariants. | [`docs/adr/ADR-0002-browser-host-abstraction-layer.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0002-browser-host-abstraction-layer.md) |
 | ADR-0003 | Proposed (frontmatter `draft`) | Desktop architecture / distribution | Defines the staged migration to a Tauri v2 command-based desktop host architecture while preserving shared runtime/app crates and host contracts. | [`docs/adr/ADR-0003-tauri-v2-desktop-architecture-migration.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0003-tauri-v2-desktop-architecture-migration.md) |
+| ADR-0004 | Accepted | Desktop app platform contract | Defines the unified desktop app platform contract v2: canonical app IDs, manifest-backed descriptors, injected app services, bounded IPC, and capability/policy enforcement boundaries. | [`docs/adr/ADR-0004-unified-desktop-app-platform-contract-v2.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0004-unified-desktop-app-platform-contract-v2.md) |
 | ADR-0000 | Template | Process support | Template for new ADRs. Not a decision. | [`docs/adr/ADR-0000-template.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0000-template.md) |
 
 ## ADR-0002: Unified Browser Host Abstraction Layer (Key Reference Notes)
@@ -47,6 +48,16 @@ ADR-0003 requires that:
 - reducer semantics remain independent of direct Tauri command implementations
 - filesystem commands enforce explicit root scoping and traversal protection
 - browser and desktop distributions continue sharing the same runtime/app crates
+
+## ADR-0004: Unified Desktop App Platform Contract v2 (Key Reference Notes)
+
+Use ADR-0004 when reviewing or proposing changes in these areas:
+
+- app registration/discovery contracts and manifest schema updates
+- app-facing runtime service boundaries and lifecycle/inbox integration
+- canonical app ID and deep-link identity behavior
+- capability declarations, policy evaluation, and privileged allowlist scope
+- IPC envelope schema and request/reply correlation expectations
 
 ## When to Add a New ADR
 

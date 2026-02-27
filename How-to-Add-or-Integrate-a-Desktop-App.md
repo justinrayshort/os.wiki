@@ -2,15 +2,16 @@
 
 ## Outcome
 
-You will add or integrate a desktop app so it is represented in the runtime (`AppId` and registry metadata), mountable through the shared app contract (`AppModule` + `AppMountContext`), optionally launchable via deep links, and documented in the appropriate wiki/reference surfaces.
+You will add or integrate a desktop app so it is represented in the runtime (`AppId` and registry metadata), declared through a manifest (`app.manifest.toml`), mountable through the shared app contract (`AppModule` + `AppMountContext` + `AppServices`), launchable via canonical deep-link IDs, and documented in the appropriate wiki/reference surfaces.
 
 Observable outcome:
 
 - the app crate is part of the workspace
+- manifest-backed app metadata exists
 - `desktop_runtime` can identify and mount the app through the contract-driven registry
 - launcher/runtime metadata exists for the app
-- the app can receive lifecycle/events and send host commands through the shared contract
-- optional deep-link aliases resolve to the app
+- the app can receive lifecycle/events and use injected runtime services through the shared contract
+- canonical deep-link app IDs resolve to the app
 - required docs updates are identified and applied
 
 ## Entry Criteria
@@ -32,7 +33,7 @@ Observable outcome:
 
 - Rust toolchain installed
 - project web build commands available if you want to test in browser (`cargo web-check` / `cargo dev`)
-- a chosen app identifier, title, icon mapping approach, and persistence strategy (if stateful)
+- a canonical app identifier (`system.<name>`), title, icon mapping approach, and persistence strategy (if stateful)
 
 ## Procedure
 
@@ -49,7 +50,7 @@ Update `crates/desktop_runtime/Cargo.toml`:
 - add the dependency on the new app crate
 - wire CSR-related features as needed, following existing app dependencies
 
-### Step 3: Add a new `AppId`
+### Step 3: Add a new `AppId` and canonical ID mapping
 
 Update `crates/desktop_runtime/src/model.rs`:
 
@@ -59,7 +60,26 @@ Update `crates/desktop_runtime/src/model.rs`:
 
 This makes the app addressable by the runtime and shell UI.
 
-### Step 4: Register launcher and desktop metadata
+Ensure the enum variant has a canonical mapping in `AppId::canonical_id()` / `AppId::from_canonical_id(...)` so deep links and runtime boundaries use `system.<name>` IDs.
+
+### Step 4: Add app manifest metadata
+
+Create `crates/apps/<app_name>/app.manifest.toml` with required fields:
+
+- `schema_version`
+- `app_id`
+- `display_name`
+- `version`
+- `runtime_contract_version`
+- `requested_capabilities`
+- `single_instance`
+- `suspend_policy`
+- `window_defaults`
+- launcher/desktop visibility metadata
+
+Manifest values are validated by the build/runtime tooling and `cargo xtask docs app-contract`.
+
+### Step 5: Register launcher and desktop metadata
 
 Update `crates/desktop_runtime/src/apps.rs`:
 
@@ -70,7 +90,7 @@ Update `crates/desktop_runtime/src/apps.rs`:
 
 If the app needs custom default geometry, update `default_open_request(...)` in the same file.
 
-### Step 5: Mount the app through the shared window contract
+### Step 6: Mount the app through the shared window contract
 
 In `crates/desktop_runtime/src/apps.rs`, provide an app mount function and wire it through `AppModule::new(...)` in the registry entry.
 
@@ -79,19 +99,19 @@ Use `AppMountContext` for:
 - `launch_params` (runtime launch payload)
 - `restored_state` (manager-owned restore payload)
 - `lifecycle` and `inbox` (window lifecycle + app-bus events)
-- `host` (command channel back to the runtime)
+- `services` (typed runtime service injection for window/state/config/theme/wallpaper/notifications/ipc)
 
-### Step 6: Add deep-link aliases (optional but recommended)
+If the app needs wallpaper access, declare the `wallpaper` capability in its manifest and consume the injected `WallpaperService`. Do not read shell CSS, `platform_storage`, or host adapters directly from an app crate.
 
-If the app should be launchable via URL deep links, update `parse_app_id(...)` in `crates/site/src/web_app.rs` with aliases.
+### Step 7: Add canonical deep-link support
 
-Examples already supported include `calc`, `term`, and `dial`.
+If the app should be launchable via URL deep links, update canonical parsing in `crates/site/src/web_app.rs` so `parse_app_id(...)` resolves the new canonical ID only (`system.<name>`).
 
-### Step 7: Add persistence integration (if needed)
+### Step 8: Add persistence integration (if needed)
 
 If the app persists state:
 
-- emit manager-owned app state via `AppHost::persist_state(...)` so `WindowRecord.app_state` stays authoritative
+- emit manager-owned app state via `services.state.persist_window_state(...)` so `WindowRecord.app_state` stays authoritative
 - read `AppMountContext.restored_state` first during hydration
 - keep legacy namespace fallback reads during migration windows when needed
 - keep schema/versioning compatibility for any legacy namespace writes retained temporarily
@@ -99,7 +119,7 @@ If the app persists state:
 
 If you introduce a new persisted namespace or schema contract, update documentation accordingly (architecture map, artifact registry, and possibly ADRs for material boundary changes).
 
-### Step 8: Run implementation validation
+### Step 9: Run implementation validation
 
 ```bash
 cargo check --workspace
@@ -112,11 +132,12 @@ If docs changed (recommended for any new app integration), also run:
 ```bash
 cargo xtask docs wiki
 cargo xtask docs all
+cargo xtask docs app-contract
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
 
-### Step 9: Update documentation
+### Step 10: Update documentation
 
 At minimum, evaluate whether you need to update:
 
@@ -132,15 +153,15 @@ Confirm integration success with verifiable checks:
 1. Workspace membership and build wiring are correct.
    - Expected result: `cargo check --workspace` exits with code `0` and the new crate is compiled.
 2. Runtime metadata and rendering wiring are complete.
-   - Expected result: the new `AppId` exists, `APP_REGISTRY` includes the app, and the app mounts through `AppModule`/`AppMountContext`.
+   - Expected result: the new `AppId` exists, `APP_REGISTRY` includes the app, manifest metadata is present, and the app mounts through `AppModule`/`AppMountContext`.
 3. Tests pass for the affected workspace scope.
    - Expected result: `cargo test --workspace` exits with code `0` (or targeted tests if you are iterating).
 4. Browser/web build validation passes for shell integration changes.
    - Expected result: `cargo web-check` exits with code `0`.
 5. Optional deep-link support works (if implemented).
-   - Expected result: a URL using the new alias opens the app window in the shell.
+   - Expected result: a URL using the new canonical app ID opens the app window in the shell.
 6. Lifecycle/host command contract works for the app.
-   - Expected result: app can receive lifecycle updates and can dispatch runtime commands (for example title/persist) through `AppHost`.
+   - Expected result: app can receive lifecycle updates and can perform runtime-integrated actions (for example title/persist) through injected `AppServices`.
 7. Documentation updates are included when behavior/interfaces changed.
    - Expected result: relevant wiki/reference/ADR pages are updated or explicitly determined to be N/A.
 

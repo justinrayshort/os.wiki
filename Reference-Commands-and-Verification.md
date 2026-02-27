@@ -60,6 +60,7 @@ cargo xtask docs sop
 cargo xtask docs links
 cargo xtask docs mermaid
 cargo xtask docs openapi
+cargo xtask docs app-contract
 cargo xtask docs audit-report --output .artifacts/docs-audit.json
 ```
 

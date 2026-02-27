@@ -18,16 +18,17 @@ Think about the system as seven cooperating layers:
    - bridges browser navigation into runtime actions
 2. **Desktop runtime (`desktop_runtime`)**
    - owns desktop state and window orchestration
+   - owns independent theme and wallpaper subsystems, including wallpaper preview/apply behavior and built-in wallpaper catalog resolution
    - applies state transitions through the reducer
    - emits runtime effect intents rather than calling browser APIs directly
 3. **App contract (`desktop_app_contract`)**
-   - defines typed app/runtime integration contracts (`AppModule`, `AppMountContext`, `AppHost`, lifecycle/events)
+   - defines typed app/runtime integration contracts (`ApplicationId`, `AppModule`, `AppMountContext`, injected `AppServices`, lifecycle/events, IPC envelope)
    - isolates desktop-runtime orchestration concerns from app crate implementation details
 4. **App crates (`crates/apps/*`)**
    - render app-specific UI and app-local behavior
    - consume runtime mount context (launch params + restored state + lifecycle + inbox + host callbacks)
 5. **Host contracts and implementations (`platform_host`, `platform_host_web`, `desktop_tauri`)**
-   - defines typed contracts/models for storage/filesystem/cache/prefs capabilities
+   - defines typed contracts/models for storage/filesystem/cache/prefs/wallpaper capabilities
    - provides browser and desktop-host execution implementations for those contracts
 6. **Storage adapter (`platform_storage`)**
    - routes persistence/capability calls through typed host-aware adapters
@@ -77,6 +78,7 @@ This pattern is the main architectural thread that connects the rest of the expl
 ### `crates/desktop_runtime`
 
 - Desktop state model (`DesktopState` and related runtime data)
+- Independent shell preference domains for theme (`DesktopTheme`) and wallpaper (`WallpaperConfig`)
 - Action/reducer/effect model (`DesktopAction`, `RuntimeEffect`)
 - Shell composition and module-driven app registry integration
 - Centralized window-manager helpers (`window_manager`) for stack/focus/snap/resize invariants
@@ -85,7 +87,7 @@ This pattern is the main architectural thread that connects the rest of the expl
 
 ### `crates/desktop_app_contract`
 
-- Shared app/runtime contract types (`AppCommand`, `AppEvent`, `AppLifecycleEvent`, `AppMountContext`, `AppHost`, `AppModule`)
+- Shared app/runtime contract types (`ApplicationId`, `AppCommand`, `IpcEnvelope`, `AppLifecycleEvent`, `AppMountContext`, `AppServices`, `AppModule`)
 - Stable bridge enabling reusable app integration without reducer/component coupling
 
 ### `crates/apps/*`

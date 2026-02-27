@@ -1,17 +1,17 @@
 # Explanation: Browser Host Boundary and Storage Model
 
-This page is the second step in the explanation sequence. It explains the most important architectural boundary in the project: how OS-like runtime behavior is mapped onto browser capabilities without leaking browser API details into the desktop semantics layer.
+This page is the second step in the explanation sequence. It explains the most important architectural boundary in the project: how OS-like runtime behavior is mapped onto host capabilities (browser and Tauri-hosted) without leaking environment API details into the desktop semantics layer.
 
 ## Why a Host Boundary Is Necessary
 
-The system wants desktop-like behavior (windows, persistence, file browsing, app state), but the browser provides capabilities that are:
+The system wants desktop-like behavior (windows, persistence, file browsing, app state), but host environments provide capabilities that are:
 
 - asynchronous
 - permission-gated
 - sandboxed
 - inconsistent across environments/capabilities
 
-If browser APIs are invoked directly throughout shell components and app code, the codebase becomes difficult to test, migrate, and reason about.
+If environment-specific APIs are invoked directly throughout shell components and app code, the codebase becomes difficult to test, migrate, and reason about.
 
 The host boundary is the mechanism that keeps desktop semantics separate from capability-specific implementation details.
 

@@ -1,6 +1,6 @@
 # Reference: System Architecture Map
 
-This page is a neutral, architecture-aligned map of the current project structure and key runtime/storage contracts.
+This page is a neutral, architecture-aligned map of the current project structure and key runtime/storage contracts across browser (`wasm32`) and Tauri-hosted execution modes.
 
 ## Workspace Crates (Current)
 
@@ -11,6 +11,7 @@ This page is a neutral, architecture-aligned map of the current project structur
 | `desktop_app_contract` | app/runtime contract | typed app mount context, app host commands, lifecycle/events, suspend policy, module descriptor | `crates/desktop_app_contract/src/lib.rs` |
 | `desktop_tauri` | desktop host shell | Tauri app bootstrap, desktop window/capability configuration, Trunk build handoff for desktop packaging | `crates/desktop_tauri/` |
 | `platform_host` | host contracts | typed storage/cache/fs/session/time contracts and models | `crates/platform_host/src/` |
+| `platform_host_web` | browser host impl | browser (`wasm32`) implementations of `platform_host` contracts | `crates/platform_host_web/src/` |
 | `platform_storage` | compatibility facade | typed adapter selection + browser-host helpers for IndexedDB/cache/localStorage/Explorer | `crates/platform_storage/src/` |
 | `crates/apps/calculator` | app UI | calculator UI and persistence integration | `crates/apps/calculator/src/lib.rs` |
 | `crates/apps/explorer` | app UI | explorer UI backed by platform storage | `crates/apps/explorer/src/lib.rs` |
@@ -20,7 +21,7 @@ This page is a neutral, architecture-aligned map of the current project structur
 
 ## Planned Migration Track (ADR-0003)
 
-The current architecture map above remains accurate for the browser-hosted implementation.
+The current architecture map above remains accurate for shared runtime/app behavior across browser and desktop-hosted implementations.
 ADR-0003 adds a staged migration track for desktop distribution via Tauri v2 while preserving the
 shared runtime/app crates.
 
@@ -47,7 +48,7 @@ Governance reference:
 3. `desktop_runtime::window_manager` helpers enforce focus/z-index/snap/resize invariants for each transition.
 4. shell host/session effect execution applies reducer intents (persistence, lifecycle dispatch, app-bus routing, focus, deep-link opening, external URLs, sounds).
 5. persistence helpers call `platform_storage` (and compatibility localStorage paths where required).
-6. browser storage/cache/filesystem APIs are accessed through `platform_storage` and typed models from `platform_host`.
+6. host storage/cache/filesystem APIs are accessed through `platform_storage`, typed models from `platform_host`, and environment-specific host implementations (`platform_host_web` or Tauri commands).
 
 ## Key Runtime Types and Boundaries
 

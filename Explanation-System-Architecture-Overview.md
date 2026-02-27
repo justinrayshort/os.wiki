@@ -4,13 +4,13 @@ This page is the starting point for the explanation sequence. It gives contribut
 
 ## What Problem the System Solves
 
-The project delivers an OS-like desktop experience in the browser: a windowed shell, launcher-driven apps, deep-link bootstrapping, and persisted state. It is intentionally ambitious in UX while operating inside browser constraints (sandboxing, async APIs, capability permissions, WASM runtime behavior).
+The project delivers an OS-like desktop experience through a shared Rust runtime and app shell that can execute in browser/WASM and Tauri-hosted desktop environments: a windowed shell, launcher-driven apps, deep-link bootstrapping, and persisted state. It is intentionally ambitious in UX while operating inside host constraints (sandboxing, async APIs, capability permissions, WASM runtime behavior, desktop command transport boundaries).
 
 The architecture exists to keep those constraints visible instead of hiding them behind ad hoc UI code.
 
 ## The Core Mental Model
 
-Think about the system as six cooperating layers:
+Think about the system as seven cooperating layers:
 
 1. **Web entry and routing (`site`)**
    - accepts URL input and routes
@@ -26,10 +26,13 @@ Think about the system as six cooperating layers:
 4. **App crates (`crates/apps/*`)**
    - render app-specific UI and app-local behavior
    - consume runtime mount context (launch params + restored state + lifecycle + inbox + host callbacks)
-5. **Platform boundary (`platform_host`, `platform_storage`)**
-   - defines typed contracts/models for storage and filesystem capabilities
-   - executes browser-facing persistence/cache/filesystem behavior
-6. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
+5. **Host contracts and implementations (`platform_host`, `platform_host_web`, `desktop_tauri`)**
+   - defines typed contracts/models for storage/filesystem/cache/prefs capabilities
+   - provides browser and desktop-host execution implementations for those contracts
+6. **Storage adapter (`platform_storage`)**
+   - routes persistence/capability calls through typed host-aware adapters
+   - preserves compatibility behavior and migration constraints
+7. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
    - standardizes local development, verification, documentation, and performance workflows
 
 ## Architectural Center of Gravity: State + Effects
@@ -98,6 +101,11 @@ This pattern is the main architectural thread that connects the rest of the expl
 - Browser-backed implementations for storage/cache/explorer behavior
 - Compatibility-aware migration path toward a cleaner host boundary
 
+### `crates/platform_host_web` and `crates/desktop_tauri`
+
+- Concrete host implementation paths for browser (`wasm32`) and desktop (Tauri command transport)
+- Keep runtime/app crates environment-agnostic by executing host-domain contracts outside reducer logic
+
 ### `xtask`
 
 - Rust-native orchestration for docs validation, performance workflows, and contributor command entry points
@@ -112,6 +120,10 @@ With this mental model, contributors can answer the first routing question corre
 - Workflow/docs validation issue? -> inspect `xtask` + docs/wiki pages
 
 Correct routing reduces accidental coupling and documentation drift.
+
+## Testing Posture (Current)
+
+The repository maintains moderate automated unit/integration coverage, with the highest concentration in runtime reducer/effect behavior and host/storage adapter paths. Contributors should treat this as focused boundary coverage, not full end-to-end exhaustiveness.
 
 ## Continue the Narrative
 

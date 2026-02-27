@@ -6,14 +6,14 @@ This page is the third step in the explanation sequence. It explains why the pro
 
 The project is not only a UI demo. It needs to support:
 
-- a stateful desktop-like interaction model in the browser
+- a stateful desktop-like interaction model across browser/WASM and Tauri-hosted environments
 - shared domain models across runtime, apps, and platform boundaries
 - maintainable evolution of persistence and capability abstractions
 - disciplined local verification, documentation governance, and performance work
 
 The stack and tooling choices were made to support those goals as one system.
 
-## Why Rust + WASM for the Core System
+## Why Rust + WASM (+ Tauri Host) for the Core System
 
 Rust is used for the core runtime, platform models, and app logic because it provides:
 
@@ -22,7 +22,7 @@ Rust is used for the core runtime, platform models, and app logic because it pro
 - refactorability across a multi-crate architecture
 - reusable code across runtime, apps, and tooling (`xtask`)
 
-WASM enables that Rust core to run in the browser while keeping the system architecture centered on typed Rust models rather than split-language reimplementations.
+WASM enables that Rust core to run in the browser, while Tauri hosting reuses the same runtime/app crates for desktop distribution. Both paths keep the architecture centered on typed Rust models rather than split-language reimplementations.
 
 Tradeoff:
 
@@ -46,9 +46,11 @@ A Rust-native UI integration path reduces context switching and helps the archit
 The workspace is split because the project has distinct responsibilities that benefit from explicit boundaries:
 
 - `site` -> web entry/routing and URL integration
+- `desktop_app_contract` -> typed app/runtime integration boundary
 - `desktop_runtime` -> shell behavior, reducer, effect model, app orchestration
 - `platform_host` -> typed host contracts/models
-- `platform_storage` -> browser-backed storage/cache/filesystem implementation
+- `platform_host_web` and `desktop_tauri` -> browser and desktop host implementations
+- `platform_storage` -> storage-adapter and compatibility layer across host paths
 - `crates/apps/*` -> app-specific UI and behavior
 - `xtask` -> contributor tooling and validation workflows
 
@@ -74,6 +76,10 @@ A Rust-native `xtask` gives the project:
 - one place to evolve defaults without rewriting many scripts/docs
 
 This tooling choice is part of the architecture, not just developer convenience.
+
+## Testing Posture in the Tooling Model
+
+The project currently has moderate unit/integration test coverage, concentrated in runtime reducer/effect logic and adapter/boundary behavior. Tooling emphasizes reliable local verification for these critical layers, with broader end-to-end confidence supplemented by docs and operational workflow checks.
 
 ## Why the Tooling Ecosystem Includes Documentation Governance
 

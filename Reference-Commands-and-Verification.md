@@ -6,7 +6,7 @@ This page is the neutral command catalog for local development, verification, pe
 
 The repository standardizes common workflows with Cargo aliases in `.cargo/config.toml` and Rust `xtask` commands.
 
-`cargo tauri-dev` / `cargo tauri-build` use `tauri.conf.json` hooks that delegate frontend serve/build work to `cargo dev` (`xtask`), and normalize `NO_COLOR=1` to `NO_COLOR=true` so Trunk-based hooks remain compatible across shells that export numeric `NO_COLOR` values.
+`cargo tauri-dev` / `cargo tauri-build` use `tauri.conf.json` hooks that delegate frontend serve/build work to `cargo dev` (`xtask`), and normalize `NO_COLOR=1` to `NO_COLOR=true` so Trunk-based hooks remain compatible across shells that export numeric `NO_COLOR` values. `cargo dev serve` also auto-adds `--ignore <active-dist-path>` when not explicitly provided so Trunk does not watch-and-rebuild on its own output directory.
 
 ### Cargo aliases (preferred)
 

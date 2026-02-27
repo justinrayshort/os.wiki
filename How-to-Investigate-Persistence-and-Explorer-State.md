@@ -60,7 +60,7 @@ Use this quick routing map:
 | Layout/theme/history persistence hooks | `crates/desktop_runtime/src/persistence.rs` |
 | App-state envelope contracts | `crates/platform_host/src/storage/app_state.rs` |
 | Explorer backend types/constants | `crates/platform_host/src/fs/types.rs` |
-| Browser bridge implementation | `crates/platform_storage/src/wasm_bridge.rs` |
+| Browser bridge implementation | `crates/platform_host_web/src/bridge/` |
 
 ### Step 3: Verify persistence compatibility assumptions before editing contracts
 
@@ -80,6 +80,7 @@ In `crates/desktop_runtime/src/persistence.rs`, confirm which data is stored whe
 - theme -> `localStorage` key `retrodesk.theme.v1`
 - terminal history -> `localStorage` key `retrodesk.terminal_history.v1`
 - legacy boot snapshot compatibility -> `retrodesk.layout.v1`
+- typed app hydrate helpers can use `platform_storage::load_app_state_typed(...)` with an explicit schema policy to keep envelope/schema checks consistent.
 
 This mixed persistence path is intentional during host-boundary migration.
 

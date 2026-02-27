@@ -43,6 +43,12 @@ This crate captures the interface the runtime wants, without requiring direct br
 - explorer cache/filesystem bridging
 
 It is both a production implementation surface and a migration bridge.
+It now exposes explicit host-strategy selection (browser adapters by default, desktop stub adapters
+behind feature selection) so desktop transport integration can land incrementally without a flag day.
+
+On the browser implementation side, `platform_host_web` now routes bridge calls through domain
+modules (`bridge/app_state`, `bridge/cache`, `bridge/fs`) over shared interop glue so host domains
+can evolve independently without changing caller-facing contracts.
 
 ## Persistence Model (Why It Is Split Today)
 

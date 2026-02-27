@@ -9,7 +9,7 @@ This page is a neutral, architecture-aligned map of the current project structur
 | `site` | web entry | Leptos app root, routes, deep-link parsing, browser mount | `crates/site/src/web_app.rs` |
 | `desktop_runtime` | shell runtime | state model, reducer/effects, app registry, shell UI, persistence hooks | `crates/desktop_runtime/src/` |
 | `platform_host` | host contracts | typed storage/cache/fs/session/time contracts and models | `crates/platform_host/src/` |
-| `platform_storage` | browser impl/facade | IndexedDB/cache/localStorage/Explorer bridge helpers | `crates/platform_storage/src/` |
+| `platform_storage` | compatibility facade | typed adapter selection + browser-host helpers for IndexedDB/cache/localStorage/Explorer | `crates/platform_storage/src/` |
 | `crates/apps/calculator` | app UI | calculator UI and persistence integration | `crates/apps/calculator/src/lib.rs` |
 | `crates/apps/explorer` | app UI | explorer UI backed by platform storage | `crates/apps/explorer/src/lib.rs` |
 | `crates/apps/notepad` | app UI | note editing and persisted workspace | `crates/apps/notepad/src/lib.rs` |
@@ -26,7 +26,11 @@ Planned architectural additions:
 
 - Tauri application crate/configuration for desktop packaging and command registration
 - Tauri-native host implementation layer for app-state, prefs, cache, and explorer filesystem domains
-- Adapter-selection refactor in `platform_storage` so browser and desktop host paths remain explicit
+- staged adapter selection in `platform_storage` so browser and desktop host paths remain explicit
+
+Current migration note:
+
+- `platform_storage` now includes explicit host-strategy selection (`browser` default, `desktop stub` feature) while desktop transport wiring is still in progress.
 
 Governance reference:
 

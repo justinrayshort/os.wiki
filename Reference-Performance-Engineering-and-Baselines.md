@@ -15,6 +15,7 @@ cargo perf check
 cargo perf bench
 cargo perf baseline <name>
 cargo perf compare <name>
+cargo perf dev-loop-baseline --output .artifacts/perf/reports/dev-loop-baseline.json
 cargo perf flamegraph --bench <bench_name>
 cargo perf heaptrack -- cargo bench --workspace
 ```
@@ -34,6 +35,7 @@ Use it before and after performance-sensitive changes.
 | --- | --- | --- | --- |
 | Statistical benchmark comparison | `criterion` + `cargo bench` | controlled benchmark host | `cargo perf baseline/compare` |
 | Generic benchmark execution | `cargo bench` | `criterion` (when benches use it) | `cargo perf bench` |
+| Developer feedback-loop timing snapshot | `xtask` baseline bundle | local sccache | `cargo perf dev-loop-baseline` |
 | CPU hotspot discovery | `cargo flamegraph` | `perf record/report/stat` | `cargo perf flamegraph` |
 | Memory allocation/heap growth analysis | `heaptrack` | platform-specific profilers | `cargo perf heaptrack` |
 | Fine-grained timing/instrumentation | built-in timers/tracing | browser User Timing APIs (WASM) | workload-specific code/tests |
@@ -65,6 +67,16 @@ These are default review thresholds. Workload-specific benches may define strict
 - `.artifacts/perf/flamegraphs/`
 - `.artifacts/perf/reports/`
 - `target/criterion/` (Criterion outputs and baselines)
+
+## Compiler Cache and Dependency Hygiene Notes
+
+- `cargo perf doctor` reports `sccache` availability and active `RUSTC_WRAPPER` status.
+- Local setup helper: `source scripts/dev/setup-sccache.sh`
+- Dependency duplication snapshot command for compile-time analysis:
+
+```bash
+cargo tree -d --workspace
+```
 
 ## Review Requirements for Optimization Changes
 

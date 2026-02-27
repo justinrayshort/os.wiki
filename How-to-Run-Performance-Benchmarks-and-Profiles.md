@@ -7,6 +7,7 @@ You will run the project's standardized local performance workflow, including to
 Observable outcome:
 
 - performance tooling availability is verified (`cargo perf doctor`)
+- local compiler caching status is visible (`sccache` + `RUSTC_WRAPPER` in doctor output)
 - correctness preflight succeeds before optimization benchmarking (`cargo perf check`)
 - a benchmark run or baseline/compare result is produced
 - optional profiling artifacts (flamegraph/heaptrack/perf output) are collected when needed
@@ -40,7 +41,14 @@ Observable outcome:
 cargo perf doctor
 ```
 
-Use the output to confirm core tools are available and to identify missing optional profilers.
+Use the output to confirm core tools are available, identify missing optional profilers, and verify local compiler-cache status.
+
+Optional local compiler-cache setup:
+
+```bash
+source scripts/dev/setup-sccache.sh
+sccache --show-stats
+```
 
 ### Step 2: Run correctness + benchmark preflight
 
@@ -68,6 +76,12 @@ If you only need a standard benchmark run:
 
 ```bash
 cargo perf bench
+```
+
+If your task is feedback-loop optimization (not runtime throughput), capture a development-loop baseline report:
+
+```bash
+cargo perf dev-loop-baseline --output .artifacts/perf/reports/dev-loop-baseline.json
 ```
 
 Notes:
@@ -148,7 +162,7 @@ Confirm the workflow is complete with concrete evidence:
 2. `cargo perf check` exits with code `0` before benchmarking/profiling.
    - Expected result: correctness and benchmark preflight complete successfully.
 3. At least one benchmark result is produced.
-   - Expected result: `cargo perf bench`, `cargo perf baseline`, or `cargo perf compare` prints benchmark output or comparison data.
+   - Expected result: `cargo perf bench`, `cargo perf baseline`, `cargo perf compare`, or `cargo perf dev-loop-baseline` produces benchmark/comparison/baseline output artifacts.
 4. If profiling was required, at least one profiler artifact/report is produced.
    - Expected result: flamegraph SVG under `.artifacts/perf/flamegraphs/`, heaptrack output, or `perf report` session data.
 5. Post-change validation is re-run for optimization work.

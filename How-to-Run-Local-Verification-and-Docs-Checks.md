@@ -6,7 +6,7 @@ You will run the appropriate local verification workflow for your change scope a
 
 Observable outcome:
 
-- you can select the correct verification entry point (`verify-fast`, `verify`, or explicit docs checks)
+- you can select the correct verification entry point (`verify-fast`, `verify`, or explicit docs checks) and override desktop fast-path behavior when needed
 - required commands complete successfully for your change scope
 - you can identify and triage failures to the correct subsystem (wiki/docs/rustdoc/code)
 
@@ -45,7 +45,7 @@ git submodule update --init --recursive
 Use this selection logic:
 
 - active inner-loop on changed crates/docs -> `cargo flow`
-- small code change (pre-commit confidence) -> `cargo verify-fast`
+- small code change (pre-commit confidence) -> `cargo verify-fast` (desktop host checks are auto-included only when desktop/host-boundary trigger paths changed)
 - larger / merge-ready change -> `cargo verify`
 - docs-focused change -> explicit docs checks below (plus rustdoc checks if APIs/examples changed)
 - wiki edit -> always include `cargo xtask docs wiki`
@@ -62,9 +62,11 @@ Use this when you want low-friction feedback scoped to changed workspace crates/
 
 ```bash
 cargo verify-fast
+cargo verify-fast --with-desktop
+cargo verify-fast --without-desktop
 ```
 
-Use this when you want the project's normal fast confidence check without manually choosing each sub-command.
+Use this when you want the project's normal fast confidence check without manually choosing each sub-command. Use `--with-desktop` / `--without-desktop` when you need deterministic desktop inclusion behavior.
 
 ### Step 5: Run full verification when higher confidence is required
 
@@ -72,16 +74,17 @@ Use this when you want the project's normal fast confidence check without manual
 cargo verify
 ```
 
-Use this for material behavior changes, pre-merge confidence, or when reviewers expect a full local pass.
+Use this for material behavior changes, pre-merge confidence, or when reviewers expect a full local pass. `cargo verify` always includes desktop host coverage.
 
 ### Step 6: Run explicit docs validation when docs/wiki are part of the change
 
 ```bash
-cargo xtask docs wiki
 cargo xtask docs all
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
+
+`cargo xtask docs all` already includes wiki checks. Add `cargo xtask docs wiki` when you want isolated/staged wiki diagnostics.
 
 Add targeted docs checks when needed:
 
@@ -125,14 +128,14 @@ Confirm completion using the checks that match your selected path:
 
 1. Selected commands exit with code `0`.
    - Expected result: no failing sub-steps in the path you chose (`verify-fast`, `verify`, or explicit checks).
-2. If you ran docs commands, `cargo xtask docs wiki` and `cargo xtask docs all` report success.
-   - Expected result: `xtask` prints `OK` for each command.
+2. If you ran docs commands, `cargo xtask docs all` reports success (and `cargo xtask docs wiki` also reports success when run as an isolated check).
+   - Expected result: `xtask` prints `OK`.
 3. If you ran rustdoc validation, `cargo doc --workspace --no-deps` and `cargo test --workspace --doc` complete successfully.
    - Expected result: no fatal rustdoc errors or doctest failures.
 4. If you ran web checks, the web build commands complete successfully.
    - Expected result: `cargo web-check` / `cargo web-build` / `cargo dev build` exit with code `0`.
 5. You can state which path you ran and why.
-   - Expected result: a concise note such as "docs-only change -> ran `docs wiki`, `docs all`, rustdoc build/doctests`."
+   - Expected result: a concise note such as "docs-only change -> ran `docs all`, rustdoc build/doctests`."
 
 ## Next Steps
 

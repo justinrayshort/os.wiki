@@ -25,7 +25,11 @@ cargo tauri-dev
 cargo tauri-build
 cargo flow
 cargo verify-fast
+cargo verify-fast --with-desktop
+cargo verify-fast --without-desktop
 cargo verify
+cargo check-all
+cargo test-all
 cargo docs-check
 cargo docs-audit
 cargo perf doctor
@@ -33,17 +37,19 @@ cargo perf check
 cargo perf bench
 cargo perf baseline <name>
 cargo perf compare <name>
+cargo perf dev-loop-baseline --output .artifacts/perf/reports/dev-loop-baseline.json
 ```
 
 ## Documentation Validation Commands
 
 ```bash
 git submodule update --init --recursive
-cargo xtask docs wiki
 cargo xtask docs all
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
+
+`cargo xtask docs all` includes wiki validation. Run `cargo xtask docs wiki` separately when you want isolated wiki diagnostics.
 
 ### Targeted docs checks
 
@@ -74,8 +80,16 @@ cargo perf check
 cargo perf bench
 cargo perf baseline <name>
 cargo perf compare <name>
+cargo perf dev-loop-baseline --output .artifacts/perf/reports/dev-loop-baseline.json
 cargo perf flamegraph --bench <bench_name>
 cargo perf heaptrack -- cargo bench --workspace
+```
+
+Optional local compiler cache setup:
+
+```bash
+source scripts/dev/setup-sccache.sh
+sccache --show-stats
 ```
 
 Optional Linux low-level CPU profiling:
@@ -148,10 +162,10 @@ Notes:
 | Goal | Command |
 | --- | --- |
 | Fast inner-loop feedback on changed crates/docs | `cargo flow` |
-| Quick confidence before commit | `cargo verify-fast` |
+| Quick confidence before commit | `cargo verify-fast` (`--with-desktop` / `--without-desktop` to override desktop auto-detection) |
 | Full project verification | `cargo verify` |
 | Docs-focused change | `cargo xtask docs all` + rustdoc commands |
-| Wiki structure sanity | `cargo xtask docs wiki` |
+| Wiki structure sanity (isolated) | `cargo xtask docs wiki` |
 | Prototype compile validation | `cargo web-check` |
 | Build static bundle | `cargo web-build` or `cargo dev build` |
 | Run desktop Tauri shell (dev/build) | `cargo tauri-dev` / `cargo tauri-build` |

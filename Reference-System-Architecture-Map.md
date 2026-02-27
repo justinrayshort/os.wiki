@@ -16,6 +16,22 @@ This page is a neutral, architecture-aligned map of the current project structur
 | `crates/apps/terminal` | app UI | terminal UI and transcript persistence | `crates/apps/terminal/src/lib.rs` |
 | `xtask` | tooling | docs validation, verification workflows, dev-server orchestration | `xtask/src/` |
 
+## Planned Migration Track (ADR-0003)
+
+The current architecture map above remains accurate for the browser-hosted implementation.
+ADR-0003 adds a staged migration track for desktop distribution via Tauri v2 while preserving the
+shared runtime/app crates.
+
+Planned architectural additions:
+
+- Tauri application crate/configuration for desktop packaging and command registration
+- Tauri-native host implementation layer for app-state, prefs, cache, and explorer filesystem domains
+- Adapter-selection refactor in `platform_storage` so browser and desktop host paths remain explicit
+
+Governance reference:
+
+- [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) (see ADR-0003)
+
 ## Runtime Control Flow (Current)
 
 1. `site` parses URL/deep-link input and dispatches runtime actions.

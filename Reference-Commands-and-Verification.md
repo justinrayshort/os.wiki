@@ -100,6 +100,42 @@ make proto-build
 make proto-serve
 ```
 
+## Local Browser Automation (Playwright CLI)
+
+For quick UI smoke checks and browser automation from the terminal, use the Codex Playwright CLI wrapper locally.
+
+### Entry points
+
+```bash
+pwc                    # wrapper function -> "$PWCLI"
+pwo https://example.com  # Chrome open helper with repo config
+```
+
+### Local config + smoke test loop
+
+This repo supports a machine-local Playwright CLI config at `.playwright/cli.config.json` (ignored from version control). The current local setup uses:
+
+- Chrome (user-local app install under `~/Applications`)
+- headed mode (`headless: false`)
+- fixed viewport (`1440x900`)
+
+Quick smoke test:
+
+```bash
+export PLAYWRIGHT_CLI_SESSION=t1
+cd /path/to/os
+pwc open https://example.com
+pwc snapshot
+pwc eval "window.innerWidth + \"x\" + window.innerHeight"   # expect "1440x900"
+pwc close
+```
+
+Notes:
+
+- `pwc open` auto-loads `.playwright/cli.config.json` when run from the repo root.
+- `pwo` passes `--config` explicitly and can be run from outside the repo.
+- Keep `PLAYWRIGHT_CLI_SESSION` short (`t1`, `ui1`) to avoid socket path length issues on macOS.
+
 ## When to Use Which Entry Point
 
 | Goal | Command |

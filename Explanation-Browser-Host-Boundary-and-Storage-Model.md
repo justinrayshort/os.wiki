@@ -62,13 +62,22 @@ Explorer behavior depends on backend capability and permission state that are mo
 
 The split is not accidental; it is a compatibility and migration strategy.
 
-## Why ADR-0002 Is Structurally Important
+## Why ADR-0002 and ADR-0003 Are Structurally Important
 
 ADR-0002 defines the direction toward a capability-driven host abstraction and documents the migration constraints. In practice, it enables the project to:
 
 - improve boundary clarity without rewriting everything at once
 - preserve stored user data compatibility
 - move browser-specific behavior behind typed interfaces gradually
+
+ADR-0003 extends this boundary strategy to desktop distribution by defining a staged migration to a
+Tauri v2 command-based host architecture while preserving shared runtime and app crates.
+
+Together they define:
+
+- the contract-first boundary strategy (`platform_host` as the typed source of truth)
+- the browser implementation and compatibility constraints (ADR-0002)
+- the desktop migration plan, IPC boundary, and security/capability hardening requirements (ADR-0003)
 
 This is why contributors should treat the current mixed state as a managed transition, not a design inconsistency to "clean up" casually.
 
@@ -102,7 +111,7 @@ Changes to these require explicit architectural review and likely ADR/docs updat
 
 - Use [Reference: System Architecture Map](Reference-System-Architecture-Map) for exact type/module locations.
 - Use [How to Investigate Persistence and Explorer State](How-to-Investigate-Persistence-and-Explorer-State) for debugging procedures.
-- Use [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) before changing storage contracts or boundary assumptions.
+- Use [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) before changing storage contracts, host adapter strategy, or desktop capability assumptions.
 
 ## Continue the Narrative
 

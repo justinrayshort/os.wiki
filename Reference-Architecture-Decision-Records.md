@@ -13,6 +13,7 @@ This page is the wiki registry for formal architecture decisions. ADR source fil
 | --- | --- | --- | --- | --- |
 | ADR-0001 | Accepted | Documentation architecture | Adopts the documentation system (Diataxis + docs-as-code + governance validation). | [`docs/adr/ADR-0001-documentation-system-adoption.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0001-documentation-system-adoption.md) |
 | ADR-0002 | Proposed (frontmatter `draft`) | Platform / host boundary | Defines a unified browser host abstraction (`platform_host` / planned `platform_host_web`) with staged migration and compatibility invariants. | [`docs/adr/ADR-0002-browser-host-abstraction-layer.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0002-browser-host-abstraction-layer.md) |
+| ADR-0003 | Proposed (frontmatter `draft`) | Desktop architecture / distribution | Defines the staged migration to a Tauri v2 command-based desktop host architecture while preserving shared runtime/app crates and host contracts. | [`docs/adr/ADR-0003-tauri-v2-desktop-architecture-migration.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0003-tauri-v2-desktop-architecture-migration.md) |
 | ADR-0000 | Template | Process support | Template for new ADRs. Not a decision. | [`docs/adr/ADR-0000-template.md`](https://github.com/justinrayshort/os/blob/main/docs/adr/ADR-0000-template.md) |
 
 ## ADR-0002: Unified Browser Host Abstraction Layer (Key Reference Notes)
@@ -29,6 +30,23 @@ Key constraints recorded there include preserving:
 - IndexedDB database `retrodesk_os`
 - stores `app_state`, `vfs_nodes`, `fs_config`
 - stable namespace strings such as `system.desktop` and `app.notepad`
+
+## ADR-0003: Tauri v2 Desktop Architecture Migration (Key Reference Notes)
+
+Use ADR-0003 when reviewing or proposing changes in these areas:
+
+- Tauri command boundary design and IPC payload contracts
+- desktop packaging/distribution build pipeline changes
+- host adapter selection between browser and desktop targets
+- filesystem scoping, capability files, and command security hardening
+- cross-platform desktop verification strategy (macOS/Windows/Linux)
+
+ADR-0003 requires that:
+
+- `platform_host` remains the typed source of truth for host-domain contracts
+- reducer semantics remain independent of direct Tauri command implementations
+- filesystem commands enforce explicit root scoping and traversal protection
+- browser and desktop distributions continue sharing the same runtime/app crates
 
 ## When to Add a New ADR
 

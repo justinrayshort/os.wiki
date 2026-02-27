@@ -10,7 +10,7 @@ The architecture exists to keep those constraints visible instead of hiding them
 
 ## The Core Mental Model
 
-Think about the system as five cooperating layers:
+Think about the system as six cooperating layers:
 
 1. **Web entry and routing (`site`)**
    - accepts URL input and routes
@@ -20,13 +20,16 @@ Think about the system as five cooperating layers:
    - owns desktop state and window orchestration
    - applies state transitions through the reducer
    - emits runtime effect intents rather than calling browser APIs directly
-3. **App crates (`crates/apps/*`)**
+3. **App contract (`desktop_app_contract`)**
+   - defines typed app/runtime integration contracts (`AppModule`, `AppMountContext`, `AppHost`, lifecycle/events)
+   - isolates desktop-runtime orchestration concerns from app crate implementation details
+4. **App crates (`crates/apps/*`)**
    - render app-specific UI and app-local behavior
-   - receive launch parameters and interact with runtime conventions
-4. **Platform boundary (`platform_host`, `platform_storage`)**
+   - consume runtime mount context (launch params + restored state + lifecycle + inbox + host callbacks)
+5. **Platform boundary (`platform_host`, `platform_storage`)**
    - defines typed contracts/models for storage and filesystem capabilities
    - executes browser-facing persistence/cache/filesystem behavior
-5. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
+6. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
    - standardizes local development, verification, documentation, and performance workflows
 
 ## Architectural Center of Gravity: State + Effects
@@ -38,6 +41,7 @@ The runtime reducer (`desktop_runtime::reduce_desktop(...)`) is the architectura
 - applies user/system intents to desktop state
 - determines which side effects should happen
 - emits `RuntimeEffect` values instead of performing browser I/O inline
+- drives standardized window lifecycle transitions (`Mounted`, `Focused`, `Blurred`, `Minimized`, `Restored`, `Suspended`, `Resumed`, `Closing`, `Closed`)
 
 This creates a clear separation:
 
@@ -53,8 +57,8 @@ A typical interaction follows this pattern:
 1. Browser URL or UI input enters through `site`.
 2. `site` translates that input into runtime actions (for example deep-link application).
 3. `desktop_runtime` applies the action to `DesktopState`.
-4. The reducer emits `RuntimeEffect` intents (persist layout, open app, etc.).
-5. Runtime/platform layers execute those effects using browser capabilities.
+4. The reducer emits `RuntimeEffect` intents (persist layout, lifecycle dispatch, app-bus routing, host requests).
+5. Runtime host/session layers execute those effects (window lifecycle signaling, app inbox delivery, topic pub/sub, persistence hooks).
 6. Persisted state is stored using typed models and compatibility-aware storage helpers.
 
 This pattern is the main architectural thread that connects the rest of the explanation pages.
@@ -71,13 +75,21 @@ This pattern is the main architectural thread that connects the rest of the expl
 
 - Desktop state model (`DesktopState` and related runtime data)
 - Action/reducer/effect model (`DesktopAction`, `RuntimeEffect`)
-- Shell composition and app registry integration
+- Shell composition and module-driven app registry integration
+- Centralized window-manager helpers (`window_manager`) for stack/focus/snap/resize invariants
+- App session and pub/sub runtime state (`app_runtime`) for lifecycle and inter-app event delivery
 - Runtime-side persistence/focus/deep-link effect handling
+
+### `crates/desktop_app_contract`
+
+- Shared app/runtime contract types (`AppCommand`, `AppEvent`, `AppLifecycleEvent`, `AppMountContext`, `AppHost`, `AppModule`)
+- Stable bridge enabling reusable app integration without reducer/component coupling
 
 ### `crates/apps/*`
 
 - App UI implementation and app-specific behavior
 - App state serialization/hydration where applicable
+- Manager-owned state persistence and lifecycle/event consumption through `desktop_app_contract`
 - Runtime-launched surfaces (calculator, explorer, notepad, terminal, placeholders)
 
 ### `crates/platform_host` and `crates/platform_storage`

@@ -6,6 +6,8 @@ This page is the neutral command catalog for local development, verification, pe
 
 The repository standardizes common workflows with Cargo aliases in `.cargo/config.toml` and Rust `xtask` commands.
 
+`cargo tauri-dev` / `cargo tauri-build` use `tauri.conf.json` hooks that delegate frontend serve/build work to `cargo dev` (`xtask`), and normalize `NO_COLOR=1` to `NO_COLOR=true` so Trunk-based hooks remain compatible across shells that export numeric `NO_COLOR` values.
+
 ### Cargo aliases (preferred)
 
 ```bash
@@ -18,6 +20,10 @@ cargo dev build
 cargo setup-web
 cargo web-check
 cargo web-build
+cargo xtask tauri check
+cargo tauri-dev
+cargo tauri-build
+cargo flow
 cargo verify-fast
 cargo verify
 cargo docs-check
@@ -87,6 +93,7 @@ The root `Makefile` mirrors common workflows and delegates to Cargo aliases / `x
 Examples:
 
 ```bash
+make flow
 make verify-fast
 make verify
 make wiki-init
@@ -140,12 +147,14 @@ Notes:
 
 | Goal | Command |
 | --- | --- |
+| Fast inner-loop feedback on changed crates/docs | `cargo flow` |
 | Quick confidence before commit | `cargo verify-fast` |
 | Full project verification | `cargo verify` |
 | Docs-focused change | `cargo xtask docs all` + rustdoc commands |
 | Wiki structure sanity | `cargo xtask docs wiki` |
 | Prototype compile validation | `cargo web-check` |
 | Build static bundle | `cargo web-build` or `cargo dev build` |
+| Run desktop Tauri shell (dev/build) | `cargo tauri-dev` / `cargo tauri-build` |
 | Performance preflight + benchmark compile check | `cargo perf check` |
 | Benchmark run / baseline compare | `cargo perf bench` / `cargo perf baseline` / `cargo perf compare` |
 | CPU/memory profiling | `cargo perf flamegraph` / `cargo perf heaptrack` |

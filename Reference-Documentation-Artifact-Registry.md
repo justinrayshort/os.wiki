@@ -92,6 +92,7 @@ Includes (non-exhaustive examples):
 - command entry points and verification references
 - performance engineering and benchmarking guidance
 - documentation strategy/contracts/metrics
+- unified window manager and app runtime contract reference
 - UI design-system and HIG/Fluent conformance materials
 - OpenAPI assets under `docs/reference/openapi/`
 

@@ -8,6 +8,8 @@ This page is a neutral, architecture-aligned map of the current project structur
 | --- | --- | --- | --- |
 | `site` | web entry | Leptos app root, routes, deep-link parsing, browser mount | `crates/site/src/web_app.rs` |
 | `desktop_runtime` | shell runtime | state model, reducer/effects, app registry, shell UI, persistence hooks | `crates/desktop_runtime/src/` |
+| `desktop_app_contract` | app/runtime contract | typed app mount context, app host commands, lifecycle/events, suspend policy, module descriptor | `crates/desktop_app_contract/src/lib.rs` |
+| `desktop_tauri` | desktop host shell | Tauri app bootstrap, desktop window/capability configuration, Trunk build handoff for desktop packaging | `crates/desktop_tauri/` |
 | `platform_host` | host contracts | typed storage/cache/fs/session/time contracts and models | `crates/platform_host/src/` |
 | `platform_storage` | compatibility facade | typed adapter selection + browser-host helpers for IndexedDB/cache/localStorage/Explorer | `crates/platform_storage/src/` |
 | `crates/apps/calculator` | app UI | calculator UI and persistence integration | `crates/apps/calculator/src/lib.rs` |
@@ -30,7 +32,9 @@ Planned architectural additions:
 
 Current migration note:
 
-- `platform_storage` now includes explicit host-strategy selection (`browser` default, `desktop stub` feature) while desktop transport wiring is still in progress.
+- Stage 2 scaffold landed: workspace now includes `desktop_tauri` with `tauri.conf.json` + capabilities and dedicated desktop command entrypoints.
+- Stage 3 host-domain slices landed: `desktop_tauri` now exposes typed app-state, prefs, cache, and explorer commands with scoped-root filesystem enforcement for explorer operations.
+- `platform_storage` now supports `desktop-host-tauri` for app-state, prefs, cache, and explorer transport.
 
 Governance reference:
 
@@ -40,19 +44,31 @@ Governance reference:
 
 1. `site` parses URL/deep-link input and dispatches runtime actions.
 2. `desktop_runtime::reduce_desktop(...)` applies state transitions and returns `RuntimeEffect` intents.
-3. shell components/effect execution code perform side effects (persistence, focus, deep-link opening, external URLs, sounds).
-4. persistence helpers call `platform_storage` (and some localStorage compatibility paths).
-5. browser storage/cache/filesystem APIs are accessed through `platform_storage` and typed models from `platform_host`.
+3. `desktop_runtime::window_manager` helpers enforce focus/z-index/snap/resize invariants for each transition.
+4. shell host/session effect execution applies reducer intents (persistence, lifecycle dispatch, app-bus routing, focus, deep-link opening, external URLs, sounds).
+5. persistence helpers call `platform_storage` (and compatibility localStorage paths where required).
+6. browser storage/cache/filesystem APIs are accessed through `platform_storage` and typed models from `platform_host`.
 
 ## Key Runtime Types and Boundaries
 
 ### `desktop_runtime` core
 
 - `DesktopState` -> authoritative shell state snapshot source
+- `DesktopSkin` -> typed shell skin discriminator (`modern-adaptive`, `classic-xp`, `classic-95`) persisted in theme state and rendered through `data-skin`
 - `DesktopAction` -> user/system intent applied by reducer
 - `RuntimeEffect` -> side-effect intents emitted by reducer
 - `DeepLinkState` / `DeepLinkOpenTarget` -> parsed URL open targets
 - `AppId` -> stable runtime application identifier
+- `window_manager` helpers -> reusable primitives for focus/z-index normalization, resize, and edge-snap transitions
+- `app_runtime` state -> window-scoped lifecycle/inbox signals plus topic subscription routing
+
+### `desktop_app_contract`
+
+- `AppModule` -> app registry mount primitive
+- `AppMountContext` -> launch params + restored state + lifecycle + inbox + host callbacks
+- `AppHost` -> command channel (`SetWindowTitle`, `PersistState`, `OpenExternalUrl`, `Subscribe`, `Unsubscribe`, `PublishEvent`)
+- `AppLifecycleEvent` -> standardized app lifecycle semantics
+- `SuspendPolicy` -> manager suspend behavior (`OnMinimize`, `Never`)
 
 ### `platform_host` app-state contracts
 
@@ -80,7 +96,8 @@ Defined in `platform_host::storage::app_state`:
 - IndexedDB database: `retrodesk_os`
 - object stores: `app_state`, `vfs_nodes`, `fs_config`
 - preserve envelope shape and namespace semantics during host-boundary migration
-- app/runtime hydration should use typed helpers with explicit migration hooks (`load_app_state_with_migration(...)`), not direct envelope-load calls
+- app/runtime/site hydration should use typed helpers with explicit migration hooks (`load_app_state_with_migration(...)`), not direct envelope-load calls
+- low-level compatibility envelope APIs are explicit (`load_app_state_envelope_low_level(...)`, `save_app_state_envelope_low_level(...)`) and reserved for storage/host boundary adapters
 
 See [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) and [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model).
 
@@ -89,9 +106,10 @@ See [Reference: Architecture Decision Records](Reference-Architecture-Decision-R
 To add a new desktop app, changes typically touch:
 
 - root `Cargo.toml` (workspace member)
+- `crates/desktop_app_contract` (if extending shared app/runtime contract types)
 - `crates/desktop_runtime/Cargo.toml` (dependency/features)
 - `crates/desktop_runtime/src/model.rs` (`AppId`, titles, icons)
-- `crates/desktop_runtime/src/apps.rs` (registry + render switch)
+- `crates/desktop_runtime/src/apps.rs` (module registry + suspend policy + mount wiring)
 - `crates/site/src/web_app.rs` (deep-link aliases, optional)
 
 See [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App).

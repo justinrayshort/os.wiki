@@ -44,12 +44,21 @@ git submodule update --init --recursive
 
 Use this selection logic:
 
-- small code change -> `cargo verify-fast`
+- active inner-loop on changed crates/docs -> `cargo flow`
+- small code change (pre-commit confidence) -> `cargo verify-fast`
 - larger / merge-ready change -> `cargo verify`
 - docs-focused change -> explicit docs checks below (plus rustdoc checks if APIs/examples changed)
 - wiki edit -> always include `cargo xtask docs wiki`
 
-### Step 3: Run the standard fast path (recommended for many changes)
+### Step 3: Run scoped inner-loop checks during active development
+
+```bash
+cargo flow
+```
+
+Use this when you want low-friction feedback scoped to changed workspace crates/docs.
+
+### Step 4: Run the standard fast path (recommended before commit)
 
 ```bash
 cargo verify-fast
@@ -57,7 +66,7 @@ cargo verify-fast
 
 Use this when you want the project's normal fast confidence check without manually choosing each sub-command.
 
-### Step 4: Run full verification when higher confidence is required
+### Step 5: Run full verification when higher confidence is required
 
 ```bash
 cargo verify
@@ -65,7 +74,7 @@ cargo verify
 
 Use this for material behavior changes, pre-merge confidence, or when reviewers expect a full local pass.
 
-### Step 5: Run explicit docs validation when docs/wiki are part of the change
+### Step 6: Run explicit docs validation when docs/wiki are part of the change
 
 ```bash
 cargo xtask docs wiki
@@ -80,7 +89,7 @@ Add targeted docs checks when needed:
 - OpenAPI changed -> `cargo xtask docs openapi`
 - audit artifact needed -> `cargo xtask docs audit-report --output .artifacts/docs-audit.json`
 
-### Step 6: Run granular Rust checks when you need targeted triage
+### Step 7: Run granular Rust checks when you need targeted triage
 
 ```bash
 cargo check --workspace
@@ -91,7 +100,7 @@ cargo clippy --workspace --all-targets
 
 Use these when you need to isolate a failing sub-step or confirm a specific category of correctness/style checks.
 
-### Step 7: Run prototype/web checks when your change affects the browser app
+### Step 8: Run prototype/web checks when your change affects the browser app
 
 ```bash
 cargo web-check
@@ -101,7 +110,7 @@ cargo dev build
 
 Use these when your change touches the web build, WASM integration, or browser-facing runtime behavior.
 
-### Step 8: Triage failures to the right subsystem
+### Step 9: Triage failures to the right subsystem
 
 Use this quick map:
 

@@ -43,11 +43,26 @@ This crate captures the interface the runtime wants, without requiring direct br
 - explorer cache/filesystem bridging
 
 It is both a production implementation surface and a migration bridge.
-It now exposes explicit host-strategy selection (browser adapters by default, desktop stub adapters
-behind feature selection) so desktop transport integration can land incrementally without a flag day.
+It now exposes explicit host-strategy selection (browser adapters by default, desktop strategy
+selection behind feature flags) so desktop transport integration can land incrementally without a
+flag day.
 At the runtime/app boundary, typed hydrate calls are expected to route through
 `load_app_state_with_migration(...)` so legacy-schema handling remains explicit per namespace and
 direct envelope-load usage does not leak back into app/runtime layers.
+Low-level envelope access is now explicitly named as boundary-only compatibility API
+(`load_app_state_envelope_low_level(...)`, `save_app_state_envelope_low_level(...)`), while the
+legacy alias names remain deprecated for backward compatibility.
+
+In the current Stage 3 slice, app-state, prefs, and cache operations can route through Tauri commands
+(`app_state_load`, `app_state_save`, `app_state_delete`, `app_state_namespaces`,
+`prefs_load`, `prefs_save`, `prefs_delete`,
+`cache_put_text`, `cache_get_text`, `cache_delete`) when the desktop build uses `site` feature
+`desktop-tauri` -> `desktop_runtime/desktop-tauri` -> `platform_storage/desktop-host-tauri`.
+
+Explorer operations are also routed through Tauri command transport in desktop mode
+(`explorer_status`, `explorer_list_dir`, `explorer_read_text_file`, `explorer_write_text_file`,
+`explorer_create_dir`, `explorer_create_file`, `explorer_delete`, `explorer_stat`) with scoped-root
+enforcement on native paths.
 
 On the browser implementation side, `platform_host_web` now routes bridge calls through domain
 modules (`bridge/app_state`, `bridge/cache`, `bridge/fs`) over shared interop glue so host domains
@@ -63,7 +78,9 @@ Durable state is stored using versioned envelopes (`AppStateEnvelope`) and stabl
 
 ### Lightweight preference/compatibility state
 
-Some values remain in direct `localStorage` paths in runtime persistence code (for example theme and terminal history) to preserve compatibility and avoid a flag-day migration.
+Legacy layout snapshot fallback still reads the historical localStorage snapshot key, but runtime
+theme/terminal-history compatibility data and Explorer UI preferences now use typed host prefs
+helpers instead of direct localStorage writes.
 
 ### Explorer-specific state/caches
 

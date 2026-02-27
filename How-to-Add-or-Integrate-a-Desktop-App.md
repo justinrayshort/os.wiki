@@ -2,13 +2,14 @@
 
 ## Outcome
 
-You will add or integrate a desktop app so it is represented in the runtime (`AppId` and registry metadata), renderable in the shell, optionally launchable via deep links, and documented in the appropriate wiki/reference surfaces.
+You will add or integrate a desktop app so it is represented in the runtime (`AppId` and registry metadata), mountable through the shared app contract (`AppModule` + `AppMountContext`), optionally launchable via deep links, and documented in the appropriate wiki/reference surfaces.
 
 Observable outcome:
 
 - the app crate is part of the workspace
-- `desktop_runtime` can identify and render the app
+- `desktop_runtime` can identify and mount the app through the contract-driven registry
 - launcher/runtime metadata exists for the app
+- the app can receive lifecycle/events and send host commands through the shared contract
 - optional deep-link aliases resolve to the app
 - required docs updates are identified and applied
 
@@ -65,12 +66,20 @@ Update `crates/desktop_runtime/src/apps.rs`:
 - add an `AppDescriptor` entry to `APP_REGISTRY`
 - choose launcher/desktop icon visibility
 - set `single_instance` appropriately
+- assign `module` and `suspend_policy`
 
 If the app needs custom default geometry, update `default_open_request(...)` in the same file.
 
-### Step 5: Render the app in the runtime switch
+### Step 5: Mount the app through the shared window contract
 
-In `crates/desktop_runtime/src/apps.rs`, update `render_window_contents(...)` to render the new app component for the new `AppId` variant.
+In `crates/desktop_runtime/src/apps.rs`, provide an app mount function and wire it through `AppModule::new(...)` in the registry entry.
+
+Use `AppMountContext` for:
+
+- `launch_params` (runtime launch payload)
+- `restored_state` (manager-owned restore payload)
+- `lifecycle` and `inbox` (window lifecycle + app-bus events)
+- `host` (command channel back to the runtime)
 
 ### Step 6: Add deep-link aliases (optional but recommended)
 
@@ -82,8 +91,10 @@ Examples already supported include `calc`, `term`, and `dial`.
 
 If the app persists state:
 
-- choose a stable namespace (see `platform_host::storage::app_state` constants)
-- preserve schema versioning rules
+- emit manager-owned app state via `AppHost::persist_state(...)` so `WindowRecord.app_state` stays authoritative
+- read `AppMountContext.restored_state` first during hydration
+- keep legacy namespace fallback reads during migration windows when needed
+- keep schema/versioning compatibility for any legacy namespace writes retained temporarily
 - prefer `AppStateEnvelope` helpers over ad hoc JSON keys
 
 If you introduce a new persisted namespace or schema contract, update documentation accordingly (architecture map, artifact registry, and possibly ADRs for material boundary changes).
@@ -121,14 +132,16 @@ Confirm integration success with verifiable checks:
 1. Workspace membership and build wiring are correct.
    - Expected result: `cargo check --workspace` exits with code `0` and the new crate is compiled.
 2. Runtime metadata and rendering wiring are complete.
-   - Expected result: the new `AppId` exists, `APP_REGISTRY` includes the app, and `render_window_contents(...)` handles it.
+   - Expected result: the new `AppId` exists, `APP_REGISTRY` includes the app, and the app mounts through `AppModule`/`AppMountContext`.
 3. Tests pass for the affected workspace scope.
    - Expected result: `cargo test --workspace` exits with code `0` (or targeted tests if you are iterating).
 4. Browser/web build validation passes for shell integration changes.
    - Expected result: `cargo web-check` exits with code `0`.
 5. Optional deep-link support works (if implemented).
    - Expected result: a URL using the new alias opens the app window in the shell.
-6. Documentation updates are included when behavior/interfaces changed.
+6. Lifecycle/host command contract works for the app.
+   - Expected result: app can receive lifecycle updates and can dispatch runtime commands (for example title/persist) through `AppHost`.
+7. Documentation updates are included when behavior/interfaces changed.
    - Expected result: relevant wiki/reference/ADR pages are updated or explicitly determined to be N/A.
 
 ## Next Steps

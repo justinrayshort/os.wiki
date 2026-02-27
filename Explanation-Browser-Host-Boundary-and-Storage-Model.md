@@ -45,6 +45,9 @@ This crate captures the interface the runtime wants, without requiring direct br
 It is both a production implementation surface and a migration bridge.
 It now exposes explicit host-strategy selection (browser adapters by default, desktop stub adapters
 behind feature selection) so desktop transport integration can land incrementally without a flag day.
+At the runtime/app boundary, typed hydrate calls are expected to route through
+`load_app_state_with_migration(...)` so legacy-schema handling remains explicit per namespace and
+direct envelope-load usage does not leak back into app/runtime layers.
 
 On the browser implementation side, `platform_host_web` now routes bridge calls through domain
 modules (`bridge/app_state`, `bridge/cache`, `bridge/fs`) over shared interop glue so host domains

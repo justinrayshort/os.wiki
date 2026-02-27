@@ -80,7 +80,7 @@ In `crates/desktop_runtime/src/persistence.rs`, confirm which data is stored whe
 - theme -> `localStorage` key `retrodesk.theme.v1`
 - terminal history -> `localStorage` key `retrodesk.terminal_history.v1`
 - legacy boot snapshot compatibility -> `retrodesk.layout.v1`
-- typed app hydrate helpers can use `platform_storage::load_app_state_typed(...)` with an explicit schema policy to keep envelope/schema checks consistent.
+- typed app hydrate helpers should use `platform_storage::load_app_state_with_migration(...)` with explicit legacy-schema handling (avoid direct envelope loads in app/runtime crates).
 
 This mixed persistence path is intentional during host-boundary migration.
 

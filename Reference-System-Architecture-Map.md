@@ -80,6 +80,7 @@ Defined in `platform_host::storage::app_state`:
 - IndexedDB database: `retrodesk_os`
 - object stores: `app_state`, `vfs_nodes`, `fs_config`
 - preserve envelope shape and namespace semantics during host-boundary migration
+- app/runtime hydration should use typed helpers with explicit migration hooks (`load_app_state_with_migration(...)`), not direct envelope-load calls
 
 See [Reference: Architecture Decision Records](Reference-Architecture-Decision-Records) and [Explanation: Browser Host Boundary and Storage Model](Explanation-Browser-Host-Boundary-and-Storage-Model).
 

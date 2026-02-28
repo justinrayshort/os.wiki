@@ -10,9 +10,11 @@ flowchart LR
   SITE --> RT["crates/desktop_runtime\nstate + reducer + shell UI"]
   RT --> APPS["crates/apps/*\nwindow content UIs"]
   RT --> EFX["RuntimeEffect execution\n(persistence/focus/url/sound)"]
-  EFX --> PST["crates/platform_storage\nbrowser storage/cache/fs facade"]
-  PST --> PH["crates/platform_host\nshared contracts + models"]
-  PST --> WEB["Browser APIs\nIndexedDB / Cache API / localStorage / File System Access"]
+  EFX --> PH["crates/platform_host\nshared contracts + models"]
+  EFX --> PHW["crates/platform_host_web\nbrowser adapter wiring"]
+  EFX --> TAU["crates/desktop_tauri\nnative transport/bootstrap"]
+  PHW --> WEB["Browser APIs\nIndexedDB / Cache API / localStorage / File System Access"]
+  TAU --> NATIVE["Tauri commands\nnative storage / fs / notifications"]
 ```
 
 ## 2. Deep-Link to Window Open Flow
@@ -23,7 +25,7 @@ sequenceDiagram
   participant Site as site::web_app
   participant Runtime as desktop_runtime::reduce_desktop
   participant Shell as desktop_runtime components
-  participant Storage as platform_storage
+  participant Host as platform_host services
 
   User->>Site: Visit /?open=notes:hello-world&open=terminal
   Site->>Site: parse_deep_link_from_parts(...)
@@ -32,7 +34,7 @@ sequenceDiagram
   Runtime-->>Shell: RuntimeEffect::ParseAndOpenDeepLink + state/effects
   Shell->>Runtime: build_open_request_from_deeplink(...) and open windows
   Runtime-->>Shell: RuntimeEffect::PersistLayout / FocusWindowInput / ...
-  Shell->>Storage: persist durable layout / theme / terminal history
+  Shell->>Host: persist durable layout / theme / terminal history
 ```
 
 ## 3. Persistence Model (Current Compatibility State)

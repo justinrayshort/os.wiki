@@ -54,7 +54,7 @@ These are default review thresholds. Workload-specific benches may define strict
 ## Benchmark Coverage Expectations (By Surface)
 
 - Reducers/state transitions (`crates/desktop_runtime`): microbench + invariant tests
-- Storage/persistence (`crates/platform_storage`, `crates/platform_host_web`): integration workload tests + memory profiling focus
+- Storage/persistence (`crates/platform_host`, `crates/platform_host_web`, `crates/desktop_tauri`): integration workload tests + memory profiling focus
 - Host boundaries (`crates/platform_host*`): integration correctness and latency-sensitive paths
 - App crates (`crates/apps/*`): realistic user workflow benches/tests for sustained interactions
 - WASM/site startup (`crates/site` + runtime): browser timing/instrumentation and scenario validation

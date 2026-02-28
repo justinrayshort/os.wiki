@@ -31,7 +31,7 @@ Observable outcome:
 
 - Rust toolchain installed (for targeted tests)
 - access to a browser/runtime environment if the issue is browser-specific
-- relevant source crates available locally (`site`, `desktop_runtime`, `platform_host`, `platform_storage`)
+- relevant source crates available locally (`site`, `desktop_runtime`, `platform_host`, `platform_host_web`, `desktop_tauri`)
 
 ## Procedure
 
@@ -68,7 +68,8 @@ Current compatibility invariants (also documented in ADR-0002) include:
 
 - IndexedDB database name: `retrodesk_os`
 - object stores: `app_state`, `vfs_nodes`, `fs_config`
-- stable namespaces including `system.desktop`, `app.calculator`, `app.notepad`, `app.explorer`, `app.terminal`, `app.paint`
+- stable namespaces including `system.desktop` and `app.paint`
+- legacy compatibility namespaces including `app.calculator`, `app.notepad`, `app.explorer`, and `app.terminal`
 
 If your intended fix changes any of these, stop and document a migration strategy before proceeding.
 
@@ -76,14 +77,16 @@ If your intended fix changes any of these, stop and document a migration strateg
 
 In `crates/desktop_runtime/src/persistence.rs`, confirm which data is stored where:
 
-- durable desktop layout snapshot -> `platform_storage` app-state envelope (IndexedDB-backed)
+- durable desktop layout snapshot -> configured `AppStateStore` implementation (IndexedDB-backed in the browser host)
+- built-in app window/session state -> manager-owned desktop snapshot via `restored_state` + `persist_window_state`
 - theme -> `localStorage` key `retrodesk.theme.v1`
 - terminal history -> `localStorage` key `retrodesk.terminal_history.v1`
 - legacy boot snapshot compatibility -> `retrodesk.layout.v1`
-- typed app hydrate helpers should use `platform_storage::load_app_state_with_migration(...)` with explicit legacy-schema handling.
-- low-level envelope APIs (`platform_storage::load_app_state_envelope_low_level(...)`, `save_app_state_envelope_low_level(...)`) are boundary-only compatibility surfaces; do not call deprecated `load_app_state_envelope(...)` from app/runtime/site crates.
+- typed app hydrate helpers should use `platform_host::load_app_state_with_migration(...)` with explicit legacy-schema handling.
+- direct low-level envelope-load calls are boundary-only compatibility surfaces; app/runtime/site crates should not bypass typed helpers.
 
-This mixed persistence path is intentional during host-boundary migration.
+This mixed persistence path is intentional for compatibility-sensitive namespaces and legacy boot
+restore.
 
 ### Step 5: Inspect Explorer capability and permission state
 

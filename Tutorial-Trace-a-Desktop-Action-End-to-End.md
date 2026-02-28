@@ -8,8 +8,8 @@ Observable outcome:
 
 - you can identify the deep-link parsing entry points in `site`
 - you can identify the reducer entry point and effect model in `desktop_runtime`
-- you can explain where browser-specific persistence work happens and where it does not
-- you can name the key host/storage contract files involved in the flow
+- you can explain where host-specific persistence work happens and where it does not
+- you can name the key host contract and adapter files involved in the flow
 
 ## Entry Criteria
 
@@ -28,7 +28,7 @@ Observable outcome:
 ### Dependencies
 
 - Rust toolchain installed (for optional tests)
-- local source tree includes `crates/site`, `crates/desktop_runtime`, `crates/platform_host`, and `crates/platform_storage`
+- local source tree includes `crates/site`, `crates/desktop_runtime`, `crates/platform_host`, and `crates/platform_host_web`
 
 ## Procedure
 
@@ -46,7 +46,7 @@ Key observations to capture:
 
 - `?open=...` query values and hash-based variants are supported
 - multiple open targets can be supplied (including comma-separated lists)
-- aliases map to `AppId` values (for example `calc`, `term`, `dial`)
+- aliases map to canonical `ApplicationId` targets (for example `system.calculator`, `system.terminal`, `system.dialup`)
 
 Optional validation tests:
 
@@ -75,8 +75,8 @@ In `build_open_request_from_deeplink(...)`, observe how URL-level intent becomes
 
 Examples to confirm:
 
-- `NotesSlug(slug)` -> opens `AppId::Notepad` with `persist_key = notes:<slug>`
-- `ProjectSlug(slug)` -> opens `AppId::Explorer` with `persist_key = projects:<slug>`
+- `NotesSlug(slug)` -> opens `system.notepad` with `persist_key = notes:<slug>`
+- `ProjectSlug(slug)` -> opens `system.explorer` with `persist_key = projects:<slug>`
 
 This is the translation point between external URL intent and app-specific runtime parameters.
 
@@ -95,16 +95,16 @@ Look for handling of:
 
 Confirm the mixed persistence strategy:
 
-- durable layout snapshots via `platform_storage` app-state envelopes (IndexedDB-backed)
+- durable layout snapshots via the configured app-state store (IndexedDB-backed in the browser host)
 - compatibility/lightweight prefs in `localStorage` (theme, terminal history, legacy boot keys)
 
-### Step 5: Inspect host/storage contracts and browser adapters
+### Step 5: Inspect host contracts and browser adapters
 
 Open:
 
 - `crates/platform_host/src/storage/app_state.rs`
 - `crates/platform_host/src/fs/types.rs`
-- `crates/platform_storage/src/lib.rs`
+- `crates/platform_host_web/src/adapters.rs`
 
 Observe the typed models and helpers used to keep storage/filesystem concepts explicit:
 
@@ -123,7 +123,7 @@ Confirm you completed the trace by verifying all of the following:
 3. You can show where deep-link slugs become app-specific open requests.
    - Expected result: you identified `build_open_request_from_deeplink(...)` and at least one slug mapping (`notes` or `projects`).
 4. You can show at least one runtime effect persistence handler and at least one browser-facing persistence helper path.
-   - Expected result: you identified effect handling in `crates/desktop_runtime/src/components.rs` or `crates/desktop_runtime/src/persistence.rs` and a related type/helper in `platform_host` or `platform_storage`.
+   - Expected result: you identified effect handling in `crates/desktop_runtime/src/components.rs` or `crates/desktop_runtime/src/persistence.rs` and a related type/helper in `platform_host` or `platform_host_web`.
 5. Optional command validation (if you ran tests) exits successfully.
    - Expected result: selected `cargo test -p site ...` commands exit with code `0`.
 

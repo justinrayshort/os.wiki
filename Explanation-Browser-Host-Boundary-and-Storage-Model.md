@@ -17,7 +17,7 @@ The host boundary is the mechanism that keeps desktop semantics separate from ca
 
 ## The Boundary in Practice (Current Architecture)
 
-The codebase is in an incremental transition, not a completed end-state.
+The codebase now uses a contract-first host boundary with runtime wiring layered on top of it.
 
 ### Runtime side (`desktop_runtime`)
 
@@ -30,47 +30,48 @@ The runtime owns state and emits effect intents (`RuntimeEffect`). It should des
 - app-state storage envelopes and namespaces
 - preferences storage conventions
 - explorer/backend capability and permission models
+- wallpaper configuration, library, and source-resolution models
 - filesystem/domain types used across runtime and storage layers
 
 This crate captures the interface the runtime wants, without requiring direct browser API references in the model layer.
 
-### Browser implementation / compatibility side (`platform_storage`)
+### Browser implementation side (`platform_host_web`)
 
-`platform_storage` currently provides browser-backed helpers and compatibility behavior for:
+`platform_host_web` provides the concrete browser-side implementations and adapter factories for:
 
 - IndexedDB-backed durable app state
-- localStorage-backed lightweight preferences/history compatibility paths
-- explorer cache/filesystem bridging
+- preference storage
+- content caching
+- explorer/filesystem bridging
+- notification and wallpaper-library services
 
-It is both a production implementation surface and a migration bridge.
-It now exposes explicit host-strategy selection (browser adapters by default, desktop strategy
-selection behind feature flags) so desktop transport integration can land incrementally without a
-flag day.
-At the runtime/app boundary, typed hydrate calls are expected to route through
+It exposes compile-time host-strategy selection and builds the concrete adapter bundles used by
+runtime wiring. Those adapters are now injected into apps through `desktop_app_contract::AppServices`
+host-service wrappers and into runtime internals through `desktop_runtime::host::DesktopHostContext`
+rather than being imported directly across app/runtime modules. At the
+runtime/app boundary, typed hydrate calls are expected to route through
 `load_app_state_with_migration(...)` so legacy-schema handling remains explicit per namespace and
 direct envelope-load usage does not leak back into app/runtime layers.
-Low-level envelope access is now explicitly named as boundary-only compatibility API
-(`load_app_state_envelope_low_level(...)`, `save_app_state_envelope_low_level(...)`), while the
-legacy alias names remain deprecated for backward compatibility.
 
-In the current Stage 3 slice, app-state, prefs, and cache operations can route through Tauri commands
-(`app_state_load`, `app_state_save`, `app_state_delete`, `app_state_namespaces`,
-`prefs_load`, `prefs_save`, `prefs_delete`,
-`cache_put_text`, `cache_get_text`, `cache_delete`) when the desktop build uses `site` feature
-`desktop-tauri` -> `desktop_runtime/desktop-tauri` -> `platform_storage/desktop-host-tauri`.
+### Native desktop implementation side (`desktop_tauri`)
+
+`desktop_tauri` owns the native desktop bootstrap and transport commands that satisfy the same
+`platform_host` contract surface. App-state, prefs, cache, and explorer operations route through
+Tauri commands when the desktop build enables the desktop host path.
 
 Explorer operations are also routed through Tauri command transport in desktop mode
 (`explorer_status`, `explorer_list_dir`, `explorer_read_text_file`, `explorer_write_text_file`,
 `explorer_create_dir`, `explorer_create_file`, `explorer_delete`, `explorer_stat`) with scoped-root
 enforcement on native paths.
 
-On the browser implementation side, `platform_host_web` now routes bridge calls through domain
-modules (`bridge/app_state`, `bridge/cache`, `bridge/fs`) over shared interop glue so host domains
-can evolve independently without changing caller-facing contracts.
+On the browser implementation side, `platform_host_web` routes bridge calls through domain modules
+(`bridge/app_state`, `bridge/cache`, `bridge/fs`) over shared interop glue so host domains can
+evolve independently without changing caller-facing contracts.
 
 ## Persistence Model (Why It Is Split Today)
 
-The persistence model is intentionally mixed while migration work proceeds.
+The persistence model still carries some compatibility behavior, but it now hangs off the typed host
+contracts rather than a separate storage facade crate.
 
 ### Durable app/desktop state
 
@@ -79,12 +80,13 @@ Durable state is stored using versioned envelopes (`AppStateEnvelope`) and stabl
 ### Lightweight preference/compatibility state
 
 Legacy layout snapshot fallback still reads the historical localStorage snapshot key, but runtime
-theme/terminal-history compatibility data and Explorer UI preferences now use typed host prefs
-helpers instead of direct localStorage writes.
+theme/terminal-history compatibility data and Explorer UI preferences use typed host prefs helpers
+instead of direct localStorage writes.
 
 ### Explorer-specific state/caches
 
-Explorer behavior depends on backend capability and permission state that are modeled explicitly, then implemented with browser storage/filesystem bridges.
+Explorer behavior depends on backend capability and permission state that are modeled explicitly,
+then implemented with browser or desktop filesystem services.
 
 The split is not accidental; it is a compatibility and migration strategy.
 
@@ -105,7 +107,8 @@ Together they define:
 - the browser implementation and compatibility constraints (ADR-0002)
 - the desktop migration plan, IPC boundary, and security/capability hardening requirements (ADR-0003)
 
-This is why contributors should treat the current mixed state as a managed transition, not a design inconsistency to "clean up" casually.
+This is why contributors should treat compatibility-sensitive storage identifiers as managed
+contracts, not as implementation details to "clean up" casually.
 
 ## Compatibility Invariants (Design Constraints, Not Suggestions)
 
@@ -126,12 +129,16 @@ Changes to these require explicit architectural review and likely ADR/docs updat
 - runtime logic stays focused on desktop semantics
 - typed models improve testability and portability
 - migration can proceed incrementally while preserving data compatibility
+- external URL opening now follows the same typed host boundary as persistence, explorer, and
+  notifications instead of relying on a runtime-side placeholder
 
 ### Costs
 
 - temporary duplication and mixed persistence paths
 - more concepts/crates for new contributors to learn
 - extra documentation discipline to keep boundary behavior clear
+- config remains a prefs-backed namespace/key surface even though app-facing reads now flow through
+  `AppServices::config` instead of ad hoc host imports
 
 ## What Contributors Should Do With This Model
 

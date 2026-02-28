@@ -58,7 +58,7 @@ Primary crates commonly used as entry points:
 - `site`
 - `desktop_runtime`
 - `platform_host`
-- `platform_storage`
+- `platform_host_web`
 - `xtask`
 
 ## 3. Formal Decisions (ADRs)
@@ -92,6 +92,7 @@ Includes (non-exhaustive examples):
 - command entry points and verification references
 - performance engineering and benchmarking guidance
 - documentation strategy/contracts/metrics
+- system architecture assessment and target-state guidance
 - unified window manager and app runtime contract reference
 - UI design-system and HIG/Fluent conformance materials
 - OpenAPI assets under `docs/reference/openapi/`
@@ -100,6 +101,11 @@ Related wiki indexes:
 
 - [Reference: Commands and Verification](Reference-Commands-and-Verification)
 - [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
+- [Reference: System Architecture Map](Reference-System-Architecture-Map)
+
+Notable architecture reference artifact:
+
+- [`docs/reference/system-architecture-assessment-and-target-state.md`](https://github.com/justinrayshort/os/blob/main/docs/reference/system-architecture-assessment-and-target-state.md)
 
 ## 6. Diagram and Design Assets
 

@@ -31,7 +31,7 @@ Open `target/doc/index.html` locally.
 - `site` -> web entrypoints, routes, deep-link parsing
 - `desktop_runtime` -> desktop state model, reducer/actions/effects, shell UI integration
 - `platform_host` -> typed host-domain contracts and storage/filesystem models
-- `platform_storage` -> browser-facing storage/cache/filesystem implementation/facade
+- `platform_host_web` -> browser-facing host adapter wiring and implementations
 - `xtask` -> local workflow orchestration and docs/perf tooling entry points
 
 ## Project Reference Pages (Wiki)

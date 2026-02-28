@@ -50,7 +50,6 @@ The workspace is split because the project has distinct responsibilities that be
 - `desktop_runtime` -> shell behavior, reducer, effect model, app orchestration
 - `platform_host` -> typed host contracts/models
 - `platform_host_web` and `desktop_tauri` -> browser and desktop host implementations
-- `platform_storage` -> storage-adapter and compatibility layer across host paths
 - `crates/apps/*` -> app-specific UI and behavior
 - `xtask` -> contributor tooling and validation workflows
 

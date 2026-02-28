@@ -23,7 +23,7 @@ Use ADR-0002 when reviewing or proposing changes in these areas:
 
 - browser API integration placement
 - storage/cache/filesystem boundary changes
-- migration work touching `platform_host`, `platform_storage`, or runtime effect execution
+- migration work touching `platform_host`, `platform_host_web`, `desktop_tauri`, or runtime effect execution
 - compatibility assumptions around persisted data keys/namespaces
 
 Key constraints recorded there include preserving:

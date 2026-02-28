@@ -2,7 +2,7 @@
 
 ## Outcome
 
-You will add or integrate a desktop app so it is represented in the runtime (`AppId` and registry metadata), declared through a manifest (`app.manifest.toml`), mountable through the shared app contract (`AppModule` + `AppMountContext` + `AppServices`), launchable via canonical deep-link IDs, and documented in the appropriate wiki/reference surfaces.
+You will add or integrate a desktop app so it is declared through a manifest (`app.manifest.toml`), represented in the manifest-backed runtime registry, mountable through the shared app contract (`AppModule` + `AppMountContext` + `AppServices`), launchable via canonical deep-link IDs, and documented in the appropriate wiki/reference surfaces.
 
 Observable outcome:
 
@@ -50,17 +50,15 @@ Update `crates/desktop_runtime/Cargo.toml`:
 - add the dependency on the new app crate
 - wire CSR-related features as needed, following existing app dependencies
 
-### Step 3: Add a new `AppId` and canonical ID mapping
+### Step 3: Define the canonical `ApplicationId`
 
-Update `crates/desktop_runtime/src/model.rs`:
+Choose one canonical namespaced app identifier in the manifest:
 
-- add the enum variant to `AppId`
-- update `AppId::title()`
-- update `AppId::icon_id()`
+- `app_id = "system.<name>"` for built-ins
+- another dotted namespace when the app belongs to a different product/domain boundary
 
-This makes the app addressable by the runtime and shell UI.
-
-Ensure the enum variant has a canonical mapping in `AppId::canonical_id()` / `AppId::from_canonical_id(...)` so deep links and runtime boundaries use `system.<name>` IDs.
+`ApplicationId` is now the runtime/control-plane identity used by deep links, window records, taskbar
+pinning, and app-command policy. There is no longer a separate public runtime enum to update.
 
 ### Step 4: Add app manifest metadata
 
@@ -77,18 +75,19 @@ Create `crates/apps/<app_name>/app.manifest.toml` with required fields:
 - `window_defaults`
 - launcher/desktop visibility metadata
 
-Manifest values are validated by the build/runtime tooling and `cargo xtask docs app-contract`.
+Manifest values are validated by the build/runtime tooling, generated into the runtime manifest
+catalog, and checked by `cargo xtask docs app-contract`.
 
 ### Step 5: Register launcher and desktop metadata
 
 Update `crates/desktop_runtime/src/apps.rs`:
 
-- add an `AppDescriptor` entry to `APP_REGISTRY`
-- choose launcher/desktop icon visibility
-- set `single_instance` appropriately
-- assign `module` and `suspend_policy`
+- wire the app module into the runtime registry
+- choose launcher/desktop icon visibility if they differ from the generated manifest defaults
+- add any runtime-only mount behavior the app needs
 
-If the app needs custom default geometry, update `default_open_request(...)` in the same file.
+If the app needs custom default geometry or icon mapping beyond the manifest defaults, update the
+registry helpers in the same file.
 
 ### Step 6: Mount the app through the shared window contract
 
@@ -101,7 +100,8 @@ Use `AppMountContext` for:
 - `lifecycle` and `inbox` (window lifecycle + app-bus events)
 - `services` (typed runtime service injection for window/state/config/theme/wallpaper/notifications/ipc)
 
-If the app needs wallpaper access, declare the `wallpaper` capability in its manifest and consume the injected `WallpaperService`. Do not read shell CSS, `platform_storage`, or host adapters directly from an app crate.
+If the app needs wallpaper access, declare the `wallpaper` capability in its manifest and consume
+the injected `WallpaperService`. Do not read shell CSS or host adapters directly from an app crate.
 
 ### Step 7: Add canonical deep-link support
 
@@ -153,7 +153,7 @@ Confirm integration success with verifiable checks:
 1. Workspace membership and build wiring are correct.
    - Expected result: `cargo check --workspace` exits with code `0` and the new crate is compiled.
 2. Runtime metadata and rendering wiring are complete.
-   - Expected result: the new `AppId` exists, `APP_REGISTRY` includes the app, manifest metadata is present, and the app mounts through `AppModule`/`AppMountContext`.
+   - Expected result: the canonical `ApplicationId` exists in the manifest, generated runtime metadata includes the app, and the app mounts through `AppModule`/`AppMountContext`.
 3. Tests pass for the affected workspace scope.
    - Expected result: `cargo test --workspace` exits with code `0` (or targeted tests if you are iterating).
 4. Browser/web build validation passes for shell integration changes.

@@ -10,7 +10,7 @@ The architecture exists to keep those constraints visible instead of hiding them
 
 ## The Core Mental Model
 
-Think about the system as seven cooperating layers:
+Think about the system as six cooperating layers:
 
 1. **Web entry and routing (`site`)**
    - accepts URL input and routes
@@ -23,17 +23,16 @@ Think about the system as seven cooperating layers:
    - emits runtime effect intents rather than calling browser APIs directly
 3. **App contract (`desktop_app_contract`)**
    - defines typed app/runtime integration contracts (`ApplicationId`, `AppModule`, `AppMountContext`, injected `AppServices`, lifecycle/events, IPC envelope)
+   - now carries the injected host-service bundle for app-state, prefs, explorer, and cache access so built-in apps do not import `platform_host_web` directly
    - isolates desktop-runtime orchestration concerns from app crate implementation details
 4. **App crates (`crates/apps/*`)**
    - render app-specific UI and app-local behavior
    - consume runtime mount context (launch params + restored state + lifecycle + inbox + host callbacks)
 5. **Host contracts and implementations (`platform_host`, `platform_host_web`, `desktop_tauri`)**
    - defines typed contracts/models for storage/filesystem/cache/prefs/wallpaper capabilities
-   - provides browser and desktop-host execution implementations for those contracts
-6. **Storage adapter (`platform_storage`)**
-   - routes persistence/capability calls through typed host-aware adapters
-   - preserves compatibility behavior and migration constraints
-7. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
+   - provides browser-side adapter composition in `platform_host_web` and native transport/bootstrap in `desktop_tauri`
+   - is now consumed by `desktop_runtime` through a single injected host bundle (`DesktopHostContext`) rather than ad hoc adapter-factory calls spread across runtime modules
+6. **Developer tooling (`xtask`, Cargo aliases, docs/perf workflows)**
    - standardizes local development, verification, documentation, and performance workflows
 
 ## Architectural Center of Gravity: State + Effects
@@ -50,7 +49,7 @@ The runtime reducer (`desktop_runtime::reduce_desktop(...)`) is the architectura
 This creates a clear separation:
 
 - desktop semantics live in runtime state/reducer logic
-- browser-specific execution stays in effect handlers and platform/storage layers
+- host-specific execution stays in effect handlers and platform layers
 
 That separation is what makes the system understandable, testable, and evolvable as the host boundary becomes more explicit.
 
@@ -63,7 +62,7 @@ A typical interaction follows this pattern:
 3. `desktop_runtime` applies the action to `DesktopState`.
 4. The reducer emits `RuntimeEffect` intents (persist layout, lifecycle dispatch, app-bus routing, host requests).
 5. Runtime host/session layers execute those effects (window lifecycle signaling, app inbox delivery, topic pub/sub, persistence hooks).
-6. Persisted state is stored using typed models and compatibility-aware storage helpers.
+6. Persisted state is stored using typed models and host-contract-backed services.
 
 This pattern is the main architectural thread that connects the rest of the explanation pages.
 
@@ -80,7 +79,8 @@ This pattern is the main architectural thread that connects the rest of the expl
 - Desktop state model (`DesktopState` and related runtime data)
 - Independent shell preference domains for theme (`DesktopTheme`) and wallpaper (`WallpaperConfig`)
 - Action/reducer/effect model (`DesktopAction`, `RuntimeEffect`)
-- Shell composition and module-driven app registry integration
+- Shell composition and manifest-backed app registry integration
+- Runtime-owned structured terminal command pack and command-service bridge (`desktop_runtime::shell`)
 - Centralized window-manager helpers (`window_manager`) for stack/focus/snap/resize invariants
 - App session and pub/sub runtime state (`app_runtime`) for lifecycle and inter-app event delivery
 - Runtime-side persistence/focus/deep-link effect handling
@@ -88,6 +88,8 @@ This pattern is the main architectural thread that connects the rest of the expl
 ### `crates/desktop_app_contract`
 
 - Shared app/runtime contract types (`ApplicationId`, `AppCommand`, `IpcEnvelope`, `AppLifecycleEvent`, `AppMountContext`, `AppServices`, `AppModule`)
+- App-facing wallpaper service handles backed by host-owned wallpaper models from `platform_host`
+- Typed terminal command/session bridge shared by runtime-owned and app-registered commands
 - Stable bridge enabling reusable app integration without reducer/component coupling
 
 ### `crates/apps/*`
@@ -96,12 +98,14 @@ This pattern is the main architectural thread that connects the rest of the expl
 - App state serialization/hydration where applicable
 - Manager-owned state persistence and lifecycle/event consumption through `desktop_app_contract`
 - Runtime-launched surfaces (calculator, explorer, notepad, terminal, placeholders)
+- Terminal transcript rendering of structured notices, records, tables, and scalar values
 
-### `crates/platform_host` and `crates/platform_storage`
+### `crates/platform_host`, `crates/platform_host_web`, and `crates/desktop_tauri`
 
 - Typed host-domain contracts and persisted-state models
-- Browser-backed implementations for storage/cache/explorer behavior
-- Compatibility-aware migration path toward a cleaner host boundary
+- Host-owned wallpaper configuration/library/source models plus wallpaper asset-management traits
+- Browser-backed adapter composition for storage/cache/explorer/wallpaper behavior
+- Native desktop transport/bootstrap path for the same contract surface
 
 ### `crates/platform_host_web` and `crates/desktop_tauri`
 
@@ -118,7 +122,7 @@ With this mental model, contributors can answer the first routing question corre
 
 - Runtime behavior change? -> inspect `desktop_runtime`
 - URL/deep-link issue? -> inspect `site`
-- Browser persistence/filesystem issue? -> inspect platform crates
+- Browser or desktop host capability issue? -> inspect platform crates
 - Workflow/docs validation issue? -> inspect `xtask` + docs/wiki pages
 
 Correct routing reduces accidental coupling and documentation drift.

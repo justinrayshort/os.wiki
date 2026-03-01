@@ -14,7 +14,7 @@ The documentation architecture exists to keep the contributor mental model synch
 
 The project uses a deliberate split:
 
-- **Wiki (`wiki/`)** -> canonical navigation and Diataxis content (tutorials, how-to guides, explanations, reference indexes)
+- **GitHub Wiki repository** -> canonical navigation and Diataxis content (tutorials, how-to guides, explanations, reference indexes)
 - **`rustdoc`** -> authoritative code-level API reference generated from Rust source comments
 - **`docs/`** -> canonical formal artifacts (ADRs, SOPs, validated reference/governance docs, diagrams/assets)
 
@@ -27,7 +27,7 @@ The wiki is the contributor-facing entry point because it provides:
 - a progressive narrative for onboarding and architecture understanding
 - stable category-based navigation (Diataxis)
 - cross-links across tutorials, procedures, rationale, and reference registries
-- reviewable version history through the `wiki/` submodule workflow
+- reviewable version history through the external wiki Git repository workflow
 
 It gives contributors one place to start while still pointing them to the correct canonical artifact for exact details.
 
@@ -55,15 +55,15 @@ ADRs, SOPs, and formal reference artifacts benefit from machine validation and s
 
 Keeping them in `docs/` preserves those guarantees while the wiki provides discoverability and context.
 
-## Why the Wiki Is a Git Submodule
+## Why the Wiki Is a Separate Git Repository
 
-GitHub wikis are separate repositories. Tracking the wiki as `wiki/` inside the main repo enables contributors to:
+GitHub wikis are separate repositories. Managing the wiki as a separate checkout outside the main source tree enables contributors to:
 
 - edit and review wiki content alongside code changes
 - validate navigation/link expectations locally
-- include explicit submodule pointer updates in the same PR when behavior/docs change together
+- record explicit wiki branch/SHA references in the same PR when behavior/docs change together
 
-This turns wiki maintenance into a normal reviewable engineering workflow.
+This keeps wiki maintenance reviewable without embedding a second Git repository in the workspace tree.
 
 ## Consequence for Contributors
 

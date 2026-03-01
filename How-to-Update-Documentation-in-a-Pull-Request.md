@@ -2,14 +2,14 @@
 
 ## Outcome
 
-You will prepare a pull request that includes the required documentation updates for the change (wiki, `rustdoc`, and/or `docs/` artifacts), validate those updates locally, and stage wiki submodule changes correctly when applicable.
+You will prepare a pull request that includes the required documentation updates for the change (wiki, `rustdoc`, and/or `docs/` artifacts), validate those updates locally, and record the external wiki commit details correctly when applicable.
 
 Observable outcome:
 
 - affected documentation surfaces are correctly identified from the change scope
 - required wiki indexes/registries are updated when formal artifacts change
 - docs and rustdoc validation commands pass for the relevant surfaces
-- wiki edits (if any) are handled through the submodule workflow
+- wiki edits (if any) are handled through the external-repository workflow
 
 ## Entry Criteria
 
@@ -24,12 +24,12 @@ Observable outcome:
 
 - terminal opened at the repository root (`/Users/justinshort/os`)
 - local branch contains (or will contain) the code/process/docs change
-- wiki submodule initialized and available locally
+- external wiki checkout available locally when needed
 
 ### Dependencies
 
 - Rust toolchain installed (for docs/rustdoc validation)
-- git submodule access for `wiki/`
+- git access to the external wiki repository
 - ability to run local validation commands listed below
 
 ## Procedure
@@ -46,26 +46,23 @@ Use this routing table to determine which documentation surfaces must be updated
 | Operational procedures / governance | SOP/reference docs in `docs/` + wiki runbook/reference indexes |
 | Diagrams/specs/assets | source files in `docs/assets/*` or `docs/reference/openapi/*` + wiki artifact index |
 
-### Step 2: Refresh the wiki submodule and inspect state
+### Step 2: Inspect the external wiki checkout state
 
 ```bash
 cargo wiki status
-git -C wiki fetch origin
 ```
 
-If the submodule is missing locally and you are not already carrying wiki edits, initialize it first:
+If the external wiki checkout is missing locally and you need to update wiki content, create it first:
 
 ```bash
-cargo wiki sync
+cargo wiki clone
 ```
 
-If the wiki checkout is on a local branch:
+Before finalizing wiki edits, verify the checkout state:
 
 ```bash
-git -C wiki pull --ff-only
+cargo wiki verify
 ```
-
-If detached, switch to a local tracking branch before committing wiki changes.
 
 ### Step 3: Make documentation updates in the correct places
 
@@ -104,11 +101,12 @@ cargo test --workspace --doc
 
 When behavior changed, run the relevant code verification path (see [How to Run Local Verification and Docs Checks](How-to-Run-Local-Verification-and-Docs-Checks)).
 
-### Step 6: Commit in the correct order when wiki content changed
+### Step 6: Commit in the correct repositories when wiki content changed
 
-1. Commit wiki page edits inside `wiki/`.
-2. Return to the main repository and stage `wiki/` (submodule pointer).
-3. Commit code/docs changes and the updated submodule pointer together (or in logically grouped commits in the same PR).
+1. Commit wiki page edits inside the external wiki repository checkout.
+2. Push the wiki change or intentionally leave it pending with a clear note.
+3. Commit code/docs changes in the main repository.
+4. Record the wiki branch and commit SHA in the PR description or review notes.
 
 ### Step 7: Capture validation and documentation coverage in the PR description
 
@@ -131,8 +129,8 @@ Confirm the PR is documentation-complete only when these are true:
    - Expected result: `xtask` prints `OK` for each command.
 4. `cargo doc --workspace --no-deps` and `cargo test --workspace --doc` pass when API docs changed.
    - Expected result: no rustdoc build failures or doctest failures.
-5. Wiki submodule workflow is reflected correctly when wiki content changed.
-   - Expected result: wiki changes are committed in `wiki/`, and the main repo shows the `wiki` submodule pointer update.
+5. Wiki repository workflow is reflected correctly when wiki content changed.
+   - Expected result: wiki changes are committed in the external wiki repository, and the PR or review notes record the wiki branch/SHA.
 6. PR description or review notes include documentation coverage and validation results.
    - Expected result: reviewers can verify docs completeness without guessing.
 

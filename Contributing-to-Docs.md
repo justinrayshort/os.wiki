@@ -65,36 +65,29 @@ For new contributors, the fastest reliable onboarding sequence is:
 
 This reduces incorrect edits caused by missing architectural or governance context.
 
-## Wiki Submodule Workflow (Required)
+## Wiki Checkout Workflow (Required)
 
-The wiki is version-controlled as the `wiki/` submodule and must be updated/reviewed alongside code and repo docs changes.
+The wiki is version-controlled as its own Git repository and must be updated/reviewed alongside code and repo docs changes.
 
 ### Before editing wiki pages
 
 ```bash
 cargo wiki status
-git -C wiki fetch origin
 ```
 
-If the submodule is missing locally and you are not already carrying in-progress wiki edits, initialize or refresh it with:
+If the external checkout is missing locally and you need it, create it with:
 
 ```bash
-cargo wiki sync
+cargo wiki clone
 ```
 
-If the wiki checkout is on a local branch, fast-forward it:
-
-```bash
-git -C wiki pull --ff-only
-```
-
-If detached, switch/create a local tracking branch before committing.
+Before finalizing wiki edits, run `cargo wiki verify` to confirm the configured checkout path, remote URL, branch, cleanliness, and upstream synchronization state.
 
 ## Commit and PR Workflow (When Wiki Content Changes)
 
-1. Commit wiki page changes inside `wiki/`.
-2. Return to the main repo and stage `wiki/` (submodule pointer).
-3. Include the pointer update in the same PR as related code/docs changes.
+1. Commit wiki page changes inside the external wiki repository checkout.
+2. Push the wiki repository changes or explicitly note why the push is pending.
+3. Record the wiki branch and commit SHA in the main repo PR or review notes.
 4. Run validation before requesting review.
 5. Record the affected rustdoc/wiki/docs surfaces and the validation commands run in the PR description or review notes.
 
@@ -124,7 +117,7 @@ Reviewers should verify:
 - synchronization between code changes and required docs surfaces
 - updated wiki indexes/registries when formal artifacts changed
 - correct canonical artifact links (no duplicated "shadow" docs)
-- `wiki/` submodule pointer included when wiki content changed
+- wiki branch/SHA recorded when wiki content changed
 
 ## Related Pages
 

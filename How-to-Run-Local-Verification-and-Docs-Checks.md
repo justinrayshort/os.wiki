@@ -22,7 +22,7 @@ Observable outcome:
 
 - terminal opened at the repository root (`/Users/justinshort/os`)
 - repository checkout is up to date enough to run local checks
-- wiki submodule initialized if your change touches wiki/docs content
+- external wiki checkout available if your change touches wiki/docs content
 
 ### Dependencies
 
@@ -32,18 +32,18 @@ Observable outcome:
 
 ## Procedure
 
-### Step 1: Initialize wiki content when docs/wiki are in scope
+### Step 1: Inspect wiki content when docs/wiki are in scope
 
-If your change touches wiki or documentation artifacts, initialize the wiki submodule first:
+If your change touches wiki or documentation artifacts, inspect the configured external wiki checkout first:
 
 ```bash
 cargo wiki status
 ```
 
-If the submodule is missing locally and the checkout is clean, refresh it with:
+If the checkout is missing locally and you need wiki authoring or validation, create it with:
 
 ```bash
-cargo wiki sync
+cargo wiki clone
 ```
 
 ### Step 2: Select the verification path for your change scope
@@ -54,7 +54,7 @@ Use this selection logic:
 - small code change (pre-commit confidence) -> `cargo verify-fast` (desktop host checks are auto-included only when desktop/host-boundary trigger paths changed)
 - larger / merge-ready change -> `cargo verify`
 - docs-focused change -> explicit docs checks below (plus rustdoc checks if APIs/examples changed)
-- wiki edit -> always include `cargo xtask docs wiki`
+- wiki edit -> always include `cargo xtask docs wiki` and `cargo wiki verify`
 
 ### Step 3: Run scoped inner-loop checks during active development
 
@@ -91,7 +91,7 @@ cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
 
-`cargo xtask docs all` already includes wiki checks. Add `cargo xtask docs wiki` when you want isolated/staged wiki diagnostics.
+`cargo xtask docs all` validates repo-native docs by default. Add `cargo xtask docs all --with-wiki` or run `cargo xtask docs wiki` when you want isolated/staged wiki diagnostics.
 
 Add targeted docs checks when needed:
 
@@ -142,7 +142,7 @@ Confirm completion using the checks that match your selected path:
 4. If you ran web checks, the web build commands complete successfully.
    - Expected result: `cargo web-check` / `cargo web-build` / `cargo dev build` exit with code `0`.
 5. You can state which path you ran and why.
-   - Expected result: a concise note such as "docs-only change -> ran `cargo wiki status`, `docs all`, rustdoc build/doctests`."
+   - Expected result: a concise note such as "docs-only change -> ran `cargo wiki status`, `cargo xtask docs all --with-wiki`, rustdoc build/doctests`."
 
 ## Next Steps
 

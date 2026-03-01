@@ -2,13 +2,13 @@
 
 ## Outcome
 
-You will make one small documentation change using the project's split documentation system (wiki + `rustdoc` + `docs/` artifacts), run the required validation commands, and understand how to stage wiki submodule changes correctly for a pull request.
+You will make one small documentation change using the project's split documentation system (wiki + `rustdoc` + `docs/` artifacts), run the required validation commands, and understand how to record the external wiki commit correctly for a pull request.
 
 Observable outcome:
 
 - a small documentation edit exists in the correct location for its intent
 - wiki/docs validation commands complete successfully
-- if the wiki was edited, you can identify the `wiki/` submodule worktree change and the main-repo submodule pointer update workflow
+- if the wiki was edited, you can identify the external wiki repository change and record its branch/SHA in review notes
 
 ## Entry Criteria
 
@@ -22,7 +22,7 @@ Observable outcome:
 
 - repository checkout available locally
 - terminal opened at the repository root (`/Users/justinshort/os`)
-- wiki submodule initialized (or initialize during this tutorial)
+- external wiki checkout available (or create it during this tutorial)
 
 ### Dependencies
 
@@ -41,16 +41,16 @@ Open [Home](Home) and choose the correct documentation surface for your change:
 
 If your change is about exact artifact inventory or canonical locations, confirm the target reference page under [Reference](API-Reference-(rustdoc)).
 
-### Step 2: Refresh the wiki submodule and confirm local state
+### Step 2: Confirm the external wiki checkout state
 
 ```bash
 cargo wiki status
 ```
 
-If the submodule is missing locally and you are not already carrying wiki edits, initialize it with:
+If the external checkout is missing locally and you are not already carrying wiki edits, create it with:
 
 ```bash
-cargo wiki sync
+cargo wiki clone
 ```
 
 This ensures the wiki checkout is present and visible before you edit wiki pages.
@@ -88,14 +88,14 @@ If your change did not touch `rustdoc`, the `cargo doc` and doctest steps are st
 
 ### Step 6: Inspect the resulting change state
 
-If you edited wiki content, inspect both repositories:
+If you edited wiki content, inspect the external wiki repository and then the main repo:
 
 ```bash
-git -C wiki status --short
+git -C ../os.wiki status --short
 git status --short
 ```
 
-This shows the wiki page edits in the submodule and (after a wiki commit) where the main-repo `wiki` submodule pointer would change.
+This shows the wiki page edits in the external checkout and the separate main-repo state.
 
 ## Validation
 
@@ -111,7 +111,7 @@ Confirm the tutorial is complete only when all items below are true:
    - Expected result: docs build without fatal rustdoc errors.
 5. `cargo test --workspace --doc` completes successfully.
    - Expected result: doctests pass or report no failures.
-6. If wiki content changed, `git -C wiki status --short` shows the modified page(s).
+6. If wiki content changed, `git -C ../os.wiki status --short` shows the modified page(s).
    - Expected result: the changed wiki file is listed.
 
 ## Next Steps

@@ -73,7 +73,7 @@ The wiki is the canonical **navigation and narrative** layer. It intentionally l
 | Formal decisions (ADRs) | `docs/adr/*` | machine-validated governance artifacts |
 | SOPs and operational procedures | `docs/sop/*` | contract validation + auditability |
 | Formal reference/support artifacts | `docs/reference/*`, `docs/assets/*` | versioned source files and diagrams/specs |
-| Reader journey and Diataxis navigation | `wiki/` (this submodule) | curated contributor-oriented knowledge system |
+| Reader journey and Diataxis navigation | GitHub Wiki repository | curated contributor-oriented knowledge system |
 
 Use [Reference: Documentation Artifact Registry](Reference-Documentation-Artifact-Registry) for the complete inventory.
 
@@ -88,4 +88,4 @@ Use [Reference: Documentation Artifact Registry](Reference-Documentation-Artifac
 
 ## Contributing and Documentation Maintenance
 
-Before editing code or docs, review [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs). That page defines the required documentation updates for code changes, the `cargo wiki status` / `cargo wiki sync` workflow, and how rustdoc, wiki pages, and repo-native docs stay synchronized.
+Before editing code or docs, review [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs). That page defines the required documentation updates for code changes, the `cargo wiki status` / `cargo wiki clone` / `cargo wiki verify` workflow, and how rustdoc, wiki pages, and repo-native docs stay synchronized.

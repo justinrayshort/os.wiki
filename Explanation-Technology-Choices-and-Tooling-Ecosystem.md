@@ -87,7 +87,7 @@ The project treats documentation and validation tooling as part of engineering q
 - `cargo xtask docs ...` (wiki/doc contract/link/OpenAPI/Mermaid validation)
 - `cargo doc` and doctests for `rustdoc`
 - reference/checklist/SOP artifacts under `docs/`
-- wiki submodule workflow for canonical navigation and explanation pages
+- external wiki repository workflow for canonical navigation and explanation pages
 
 This reduces drift between implementation, procedures, and contributor guidance.
 

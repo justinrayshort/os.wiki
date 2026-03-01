@@ -67,6 +67,7 @@ Contributor workflows are standardized through `xtask` and Cargo aliases because
 - performance benchmarking/profiling workflows
 - prototype dev-server orchestration
 - verification command entry points
+- deterministic Playwright UI feedback capture, inspection, and baseline promotion
 
 A Rust-native `xtask` gives the project:
 
@@ -75,6 +76,8 @@ A Rust-native `xtask` gives the project:
 - one place to evolve defaults without rewriting many scripts/docs
 
 This tooling choice is part of the architecture, not just developer convenience.
+
+The new UI feedback workflow is a concrete example of why the project keeps automation in Rust-backed tooling rather than scattered scripts. `cargo e2e run`, `cargo e2e inspect`, and `cargo e2e promote` now share typed config, deterministic scene seeding, readiness signaling, style/timing artifact capture, failure taxonomy, and schema-versioned manifests, which makes iterative UI work legible to both humans and agents without introducing external CI-specific orchestration.
 
 ## Testing Posture in the Tooling Model
 

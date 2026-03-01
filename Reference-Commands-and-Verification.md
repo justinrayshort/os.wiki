@@ -31,7 +31,9 @@ cargo wiki
 cargo e2e list
 cargo e2e doctor
 cargo e2e run --profile local-dev --dry-run
-cargo e2e run --profile local-dev --scenario shell.boot
+cargo e2e run --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --no-diff
+cargo e2e inspect --run <run-id>
+cargo e2e promote --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --source-run <run-id>
 cargo verify-fast
 cargo verify-fast --with-desktop
 cargo verify-fast --without-desktop
@@ -116,19 +118,27 @@ perf report
 cargo e2e list
 cargo e2e doctor
 cargo e2e run --profile local-dev --dry-run
-cargo e2e run --profile local-dev --scenario shell.boot
+cargo e2e run --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --no-diff
+cargo e2e inspect --run <run-id>
+cargo e2e promote --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --source-run <run-id>
 ```
 
-The current E2E slice now includes the first executable browser workflow: it validates versioned
-profile/scenario selection, checks local prerequisites, starts an isolated per-run `trunk serve`
-instance under `.artifacts/e2e/`, bootstraps `tools/e2e/node_modules` with `npm ci` when needed, and writes Playwright
-artifacts under `.artifacts/e2e/runs/`. Profile semantics are now active rather than nominal:
-`ci-headless` applies retry-on-failure behavior, `cross-browser` fans out across Chromium/Firefox/WebKit,
-and `debug` runs headed with slow motion plus always-retained traces. `--dry-run` remains available
-for config-only validation. Desktop `tauri-webdriver` profiles are now versioned and reported by
-`cargo e2e doctor`, but macOS remains the stable browser-first development host; on macOS the
-desktop profiles still fail immediately with a clear unsupported-platform message. The remaining
-Linux/Windows desktop backend work is tracked in `docs/reference/cargo-e2e-desktop-platform-todo-spec.md`.
+The current E2E slice now includes the canonical deterministic browser workflow for the
+`soft-neumorphic` shell: it validates versioned profile/scenario selection, seeds canonical UI
+states through `?e2e-scene=...`, waits on `[data-ui-kind="desktop-root"][data-e2e-ready="true"]`
+plus the `os:e2e-ready` performance mark, starts an isolated per-run `trunk serve` instance under
+`.artifacts/e2e/`, bootstraps `tools/e2e/node_modules` with `npm ci` when needed, and writes
+Playwright artifacts under `.artifacts/e2e/runs/`. Every browser run now writes a schema-v2
+`reports/ui-feedback-manifest.json` plus per-slice screenshots, DOM snapshots, accessibility
+snapshots, layout metrics, style snapshots, timing snapshots, logs, traces, and diff artifacts.
+Approved baselines live under `tools/e2e/baselines/` and are updated only through
+`cargo e2e promote`. `ci-headless` is now the blocking full-validation profile for the neumorphic
+scenario family, `cross-browser` is a narrower smoke matrix, and `debug` remains the headed slow
+motion profile. `cargo verify` full mode now includes the blocking `ci-headless` E2E stage by
+default. Desktop `tauri-webdriver` profiles are now versioned and reported by `cargo e2e doctor`,
+but macOS remains the stable browser-first development host; on macOS the desktop profiles still
+fail immediately with a clear unsupported-platform message. The remaining Linux/Windows desktop
+backend work is tracked in `docs/reference/cargo-e2e-desktop-platform-todo-spec.md`.
 
 ## Convenience `make` Targets (Compatibility Layer)
 
@@ -205,7 +215,10 @@ Notes:
 | Benchmark run / baseline compare | `cargo perf bench` / `cargo perf baseline` / `cargo perf compare` |
 | CPU/memory profiling | `cargo perf flamegraph` / `cargo perf heaptrack` |
 | Validate E2E config and planned run wiring | `cargo e2e run --profile local-dev --dry-run` |
-| Run focused browser E2E smoke coverage | `cargo e2e run --profile local-dev --scenario shell.boot` |
+| Capture candidate UI feedback artifacts | `cargo e2e run --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --no-diff` |
+| Inspect a prior UI feedback run | `cargo e2e inspect --run <run-id>` |
+| Promote approved baselines | `cargo e2e promote --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --source-run <run-id>` |
+| Run focused headless UI validation | `cargo e2e run --profile ci-headless --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default` |
 
 ## Canonical Detailed Reference
 

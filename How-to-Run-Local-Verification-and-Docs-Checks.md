@@ -80,7 +80,7 @@ Use this when you want the project's normal fast confidence check without manual
 cargo verify
 ```
 
-Use this for material behavior changes, pre-merge confidence, or when reviewers expect a full local pass. `cargo verify` always includes desktop host coverage.
+Use this for material behavior changes, pre-merge confidence, or when reviewers expect a full local pass. `cargo verify` now also includes the blocking `ci-headless` Cargo-managed E2E validation stage for the canonical soft-neumorphic browser workflow.
 
 ### Step 6: Run explicit docs validation when docs/wiki are part of the change
 
@@ -120,7 +120,19 @@ cargo dev build
 
 Use these when your change touches the web build, WASM integration, or browser-facing runtime behavior.
 
-### Step 9: Triage failures to the right subsystem
+### Step 9: Run focused Playwright UI feedback validation when the change affects interface behavior
+
+```bash
+cargo e2e doctor
+cargo e2e run --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --no-diff
+cargo e2e inspect --run <run-id>
+cargo e2e promote --profile local-dev --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default --source-run <run-id>
+cargo e2e run --profile ci-headless --scenario ui.neumorphic.layout --slice shell.soft-neumorphic.default
+```
+
+Use this when the change affects layout, interaction, responsive behavior, or visual design and you need deterministic scene-seeded screenshots plus DOM/accessibility/layout/style/timing evidence.
+
+### Step 10: Triage failures to the right subsystem
 
 Use this quick map:
 
@@ -141,7 +153,9 @@ Confirm completion using the checks that match your selected path:
    - Expected result: no fatal rustdoc errors or doctest failures.
 4. If you ran web checks, the web build commands complete successfully.
    - Expected result: `cargo web-check` / `cargo web-build` / `cargo dev build` exit with code `0`.
-5. You can state which path you ran and why.
+5. If you ran the Playwright UI feedback workflow, the run manifest clearly reports pass/fail status and relevant artifact paths.
+   - Expected result: `cargo e2e inspect --run <run-id>` prints the final manifest path and the scenario/slice summary.
+6. You can state which path you ran and why.
    - Expected result: a concise note such as "docs-only change -> ran `cargo wiki status`, `cargo xtask docs all --with-wiki`, rustdoc build/doctests`."
 
 ## Next Steps
@@ -149,4 +163,5 @@ Confirm completion using the checks that match your selected path:
 - If you are preparing a docs-inclusive PR: [How to Update Documentation in a Pull Request](How-to-Update-Documentation-in-a-Pull-Request)
 - If you are doing performance work: [How to Run Performance Benchmarks and Profiles](How-to-Run-Performance-Benchmarks-and-Profiles)
 - If you need exact command catalog details: [Reference: Commands and Verification](Reference-Commands-and-Verification)
+- If you are validating a design iteration: [Reference: Commands and Verification](Reference-Commands-and-Verification)
 - For the rationale behind docs workflow strictness: [Explanation: Documentation Architecture and Governance](Explanation-Documentation-Architecture-and-Governance)

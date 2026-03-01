@@ -4,7 +4,7 @@ This wiki is the canonical developer and contributor knowledge hub for the `os` 
 
 The project is a Rust workspace implementing a desktop-style runtime and app shell that can run in browser (`wasm32`) or Tauri-hosted environments. It is organized into contract, runtime, host, storage-adapter, and app crates, with state managed through a reducer/effect model and persistence routed through typed host/storage abstractions.
 
-Contributor workflows are standardized through Rust-native `xtask` commands for verification, docs contract enforcement, and operational checks. Current automated coverage is moderate, with unit/integration testing concentrated in runtime and adapter logic.
+Contributor workflows are standardized through Rust-native Cargo/`xtask` commands for verification, docs contract enforcement, wiki management, performance workflows, and E2E orchestration. Current automated coverage is moderate, with unit/integration testing concentrated in runtime and adapter logic.
 
 ## Start Here (Recommended Contributor Path)
 
@@ -88,4 +88,4 @@ Use [Reference: Documentation Artifact Registry](Reference-Documentation-Artifac
 
 ## Contributing and Documentation Maintenance
 
-Before editing code or docs, review [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs). That page defines the required documentation updates for code changes and the wiki submodule workflow.
+Before editing code or docs, review [Contributing Standards (Code + Docs + Wiki)](Contributing-to-Docs). That page defines the required documentation updates for code changes, the `cargo wiki status` / `cargo wiki sync` workflow, and how rustdoc, wiki pages, and repo-native docs stay synchronized.

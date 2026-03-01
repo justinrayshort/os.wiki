@@ -37,7 +37,13 @@ Observable outcome:
 If your change touches wiki or documentation artifacts, initialize the wiki submodule first:
 
 ```bash
-git submodule update --init --recursive
+cargo wiki status
+```
+
+If the submodule is missing locally and the checkout is clean, refresh it with:
+
+```bash
+cargo wiki sync
 ```
 
 ### Step 2: Select the verification path for your change scope
@@ -79,6 +85,7 @@ Use this for material behavior changes, pre-merge confidence, or when reviewers 
 ### Step 6: Run explicit docs validation when docs/wiki are part of the change
 
 ```bash
+cargo wiki status
 cargo xtask docs all
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
@@ -135,7 +142,7 @@ Confirm completion using the checks that match your selected path:
 4. If you ran web checks, the web build commands complete successfully.
    - Expected result: `cargo web-check` / `cargo web-build` / `cargo dev build` exit with code `0`.
 5. You can state which path you ran and why.
-   - Expected result: a concise note such as "docs-only change -> ran `docs all`, rustdoc build/doctests`."
+   - Expected result: a concise note such as "docs-only change -> ran `cargo wiki status`, `docs all`, rustdoc build/doctests`."
 
 ## Next Steps
 

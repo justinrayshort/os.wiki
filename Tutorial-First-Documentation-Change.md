@@ -44,9 +44,13 @@ If your change is about exact artifact inventory or canonical locations, confirm
 ### Step 2: Refresh the wiki submodule and confirm local state
 
 ```bash
-git submodule sync --recursive
-git submodule update --init --recursive
-git -C wiki status --short
+cargo wiki status
+```
+
+If the submodule is missing locally and you are not already carrying wiki edits, initialize it with:
+
+```bash
+cargo wiki sync
 ```
 
 This ensures the wiki checkout is present and visible before you edit wiki pages.

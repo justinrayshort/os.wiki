@@ -14,10 +14,15 @@ This page is the operational-procedure registry for the project. Formal SOP sour
 | SOP: Documentation System Operation and Governance | Authoring, validating, reviewing, and auditing docs across rustdoc/wiki/`docs` surfaces | `architecture-owner` | [`docs/sop/documentation-system-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/documentation-system-sop.md) |
 | SOP: Quarterly Documentation Audit | Quarterly audit workflow and artifact generation (`.artifacts/docs-audit.json`) | `platform-team` | [`docs/sop/quarterly-documentation-audit.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/quarterly-documentation-audit.md) |
 | SOP: Performance Engineering and Regression Validation | Repeatable profiling/benchmarking workflow with correctness validation and regression comparison | `platform-team` | [`docs/sop/performance-engineering-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/performance-engineering-sop.md) |
-| SOP: UI Design Conformance Review (Apple HIG + Fluent Integration) | Repeatable review, evidence collection, and change-control for shell UI conformance work | `platform-team` | [`docs/sop/ui-design-conformance-review-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/ui-design-conformance-review-sop.md) |
+| SOP: UI Design Conformance Review (Apple HIG + Neumorphic Shell) | Repeatable review, evidence collection, and change-control for shell UI conformance work | `platform-team` | [`docs/sop/ui-design-conformance-review-sop.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/ui-design-conformance-review-sop.md) |
 | SOP Template | Required structure for future SOPs | `architecture-owner` | [`docs/sop/sop-template.md`](https://github.com/justinrayshort/os/blob/main/docs/sop/sop-template.md) |
 
 ## Operational Reference (Non-SOP but Used During Development)
+
+Shared UI governance references:
+
+- [Reference: Design Materials and Artifacts](Reference-Design-Materials-and-Artifacts)
+- [Reference: System Architecture Map](Reference-System-Architecture-Map)
 
 These wiki/how-to pages are practical runbooks for day-to-day engineering work:
 

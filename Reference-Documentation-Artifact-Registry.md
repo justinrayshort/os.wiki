@@ -52,6 +52,7 @@ Authoritative API docs are generated from Rust source comments.
 Primary local entrypoint:
 
 - `cargo doc --workspace --no-deps` -> `target/doc/index.html`
+- `cargo test --workspace --doc` -> validates runnable examples and intra-doc expectations
 
 Primary crates commonly used as entry points:
 
@@ -94,7 +95,7 @@ Includes (non-exhaustive examples):
 - documentation strategy/contracts/metrics
 - system architecture assessment and target-state guidance
 - unified window manager and app runtime contract reference
-- UI design-system and HIG/Fluent conformance materials
+- UI design-system and HIG conformance materials
 - OpenAPI assets under `docs/reference/openapi/`
 
 Related wiki indexes:
@@ -126,6 +127,7 @@ Update this registry when any of the following changes:
 - a wiki page is added, removed, or renamed
 - a new ADR, SOP, or formal reference artifact class is introduced
 - canonical storage rules change
+- Cargo-managed contributor workflow entrypoints change (`cargo wiki`, `cargo xtask docs`, `cargo verify`, `cargo e2e`, `cargo perf`)
 - major contributor navigation pages are reorganized
 
 This page is a reference inventory. Keep it complete and neutral (not tutorial, how-to, or explanation content).

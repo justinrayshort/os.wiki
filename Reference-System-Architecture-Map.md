@@ -8,6 +8,7 @@ This page is a neutral, architecture-aligned map of the current project structur
 | --- | --- | --- | --- |
 | `site` | web entry | Leptos app root, routes, deep-link parsing, browser mount | `crates/site/src/web_app.rs` |
 | `desktop_runtime` | shell runtime | state model, reducer/effects, app registry, shell UI, persistence hooks | `crates/desktop_runtime/src/` |
+| `system_ui` | shared UI primitives | reusable shell/app components, centralized icons, stable `data-ui-*` primitive contract, guided-flow/disclosure primitives for complex setup surfaces | `crates/system_ui/src/lib.rs` |
 | `desktop_app_contract` | app/runtime contract | typed app mount context, service-injection APIs, lifecycle/events, IPC envelope, suspend policy, registration descriptor | `crates/desktop_app_contract/src/lib.rs` |
 | `system_shell_contract` | shell contract | command metadata, shell request/completion/error/event types shared across runtime and terminal UI | `crates/system_shell_contract/src/lib.rs` |
 | `shrs_core_headless` | shell parsing | headless argv/token parsing and shell-session evaluation helpers without native TTY bindings | `crates/shrs_core_headless/src/lib.rs` |
@@ -43,13 +44,17 @@ Governance reference:
 6. persistence helpers call host-contract-backed stores and compatibility localStorage paths where required.
 7. host storage/cache/filesystem APIs are accessed through typed models from `platform_host` and environment-specific implementations selected in `platform_host_web` or executed through Tauri commands.
 8. wallpaper metadata, import, and delete flows now patch runtime library state from typed mutation results; full library snapshots remain for bootstrap/listing.
+9. runtime provider/context wiring now lives in a dedicated runtime container module instead of sharing a file with the shell UI composition.
+10. host runtime-effect dispatch now lives in a dedicated `host/effects` module instead of being inlined into the host bundle definition.
+11. appearance-domain reducer transitions now live in `reducer/appearance` instead of being inlined into the main reducer body.
 
 ## Key Runtime Types and Boundaries
 
 ### `desktop_runtime` core
 
 - `DesktopState` -> authoritative shell state snapshot source
-- `DesktopSkin` -> typed shell skin discriminator (`modern-adaptive`, `classic-xp`, `classic-95`) persisted in theme state and rendered through `data-skin`
+- `DesktopSkin` -> typed shell skin discriminator (`soft-neumorphic`, `modern-adaptive`, `classic-xp`, `classic-95`) persisted in theme state and rendered through `data-skin`; `soft-neumorphic` is the default for fresh state and legacy theme payloads that omitted `skin`
+- `system_ui` primitives -> shared component surface consumed by built-in apps and shell-adjacent UI (`AppShell`, `Button`, `TextField`, `TextArea`, `StatusBar`, `DisclosurePanel`, `StepFlow`, `Icon`)
 - `WallpaperConfig` -> independent wallpaper asset/render configuration persisted separately from theme state
 - `DesktopAction` -> user/system intent applied by reducer
 - `RuntimeEffect` -> side-effect intents emitted by reducer
@@ -62,8 +67,8 @@ Governance reference:
 
 - `ApplicationId` -> canonical namespaced dotted app identifier
 - `AppModule` -> app registry mount primitive
-- `AppMountContext` -> launch params + restored state + lifecycle + inbox + injected `AppServices`
-- `AppServices` -> typed app-facing service surface (`window`, `state`, `config`, `app_state`, `prefs`, `explorer`, `cache`, `theme`, `wallpaper`, `notifications`, `ipc`, `commands`) backed by host-owned models from `platform_host`; `config` now supports typed namespaced reads and runtime-mediated writes without direct `platform_host_web` imports in app crates
+- `AppMountContext` -> launch params + restored state + lifecycle + inbox + reactive capability snapshot + injected `AppServices`
+- `AppServices` -> typed app-facing service surface (`window`, `state`, `config`, `app_state`, `prefs`, `explorer`, `cache`, `theme`, `wallpaper`, `notifications`, `ipc`, `commands`) backed by host-owned models from `platform_host`; `config` now supports typed namespaced reads and runtime-mediated writes without direct `platform_host_web` imports in app crates, and `capabilities()` exposes runtime-granted plus host-available capability state
 - `DesktopHostContext` -> runtime-owned host bundle that injects the selected app-state, prefs, explorer, cache, external URL, notification, and wallpaper adapters into runtime subsystems
 - `IpcEnvelope` -> typed IPC schema metadata + request/reply correlation fields
 - `AppLifecycleEvent` -> standardized app lifecycle semantics
@@ -112,6 +117,7 @@ To add a new desktop app, changes typically touch:
 - `crates/apps/<app>/app.manifest.toml` (authoritative metadata and requested capabilities)
 - `crates/desktop_runtime/build.rs` (generated manifest catalog output)
 - `crates/desktop_runtime/src/apps.rs` (module registry + manifest-backed metadata + mount wiring)
+- `crates/desktop_runtime/src/apps/placeholders.rs` (lightweight Paint/Connection utility surfaces kept separate from registry metadata)
 - `crates/site/src/web_app.rs` (canonical deep-link app ids)
 
 See [How to Add or Integrate a Desktop App](How-to-Add-or-Integrate-a-Desktop-App).

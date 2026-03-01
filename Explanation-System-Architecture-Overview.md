@@ -25,6 +25,9 @@ Think about the system as six cooperating layers:
    - defines typed app/runtime integration contracts (`ApplicationId`, `AppModule`, `AppMountContext`, injected `AppServices`, lifecycle/events, IPC envelope)
    - now carries the injected host-service bundle for app-state, prefs, explorer, and cache access so built-in apps do not import `platform_host_web` directly
    - isolates desktop-runtime orchestration concerns from app crate implementation details
+4. **Shared UI primitive library (`system_ui`)**
+   - defines reusable visual primitives, layout wrappers, guided-flow/disclosure surfaces, and semantic iconography for shell and built-in apps
+   - owns the stable `data-ui-*` DOM contract and shared icon catalog used by system applications
 4. **App crates (`crates/apps/*`)**
    - render app-specific UI and app-local behavior
    - consume runtime mount context (launch params + restored state + lifecycle + inbox + host callbacks)
@@ -79,11 +82,22 @@ This pattern is the main architectural thread that connects the rest of the expl
 - Desktop state model (`DesktopState` and related runtime data)
 - Independent shell preference domains for theme (`DesktopTheme`) and wallpaper (`WallpaperConfig`)
 - Action/reducer/effect model (`DesktopAction`, `RuntimeEffect`)
+- Appearance-domain reducer transitions now live in a dedicated `reducer/appearance` module instead of staying in the main reducer file
+- Runtime container wiring (`runtime_context`) for provider state, effect queues, shell registration, and host bootstrap
+- Host execution split between the host bundle (`host`) and effect dispatch helpers (`host/effects`)
 - Shell composition and manifest-backed app registry integration
+- Lightweight Paint/Connection utility implementations live in a dedicated `apps/placeholders` module instead of living directly in the registry file
 - Runtime-owned structured terminal command pack and command-service bridge (`desktop_runtime::shell`)
 - Centralized window-manager helpers (`window_manager`) for stack/focus/snap/resize invariants
 - App session and pub/sub runtime state (`app_runtime`) for lifecycle and inter-app event delivery
 - Runtime-side persistence/focus/deep-link effect handling
+
+### `crates/system_ui`
+
+- Shared shell/app primitives (`AppShell`, `Button`, `TextField`, `TextArea`, `StatusBar`, etc.)
+- Guided flow and disclosure primitives for complex surfaces (`DisclosurePanel`, `StepFlow`, `StepFlowStep`, `StepFlowActions`)
+- Centralized icon catalog (`Icon`, `IconName`, `IconSize`)
+- Stable `data-ui-*` primitive markers consumed by theme CSS and docs validation
 
 ### `crates/desktop_app_contract`
 

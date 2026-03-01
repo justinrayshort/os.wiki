@@ -38,7 +38,7 @@ Observable outcome:
 From the repository root:
 
 ```bash
-git submodule update --init --recursive
+cargo wiki sync
 cargo setup-web
 ```
 

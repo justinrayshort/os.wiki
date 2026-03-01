@@ -6,6 +6,8 @@ This page is the neutral command catalog for local development, verification, pe
 
 The repository standardizes common workflows with Cargo aliases in `.cargo/config.toml` and Rust `xtask` commands.
 
+The current `xtask` implementation is library-backed: a thin binary entrypoint dispatches into command-family modules and a shared runtime for process execution, workflow recording, config loading, and artifact handling. Versioned automation config now lives under `tools/automation/`, including `verify_profiles.toml`, `dev_server.toml`, `e2e_profiles.toml`, and `e2e_scenarios.toml`.
+
 `cargo tauri-dev` / `cargo tauri-build` use `tauri.conf.json` hooks that delegate frontend serve/build work to `cargo dev` (`xtask`), and normalize `NO_COLOR=1` to `NO_COLOR=true` so Trunk-based hooks remain compatible across shells that export numeric `NO_COLOR` values. `cargo dev serve` also auto-adds `--ignore <active-dist-path>` when not explicitly provided so Trunk does not watch-and-rebuild on its own output directory.
 
 ### Cargo aliases (preferred)
@@ -24,6 +26,12 @@ cargo xtask tauri check
 cargo tauri-dev
 cargo tauri-build
 cargo flow
+cargo doctor
+cargo wiki
+cargo e2e list
+cargo e2e doctor
+cargo e2e run --profile local-dev --dry-run
+cargo e2e run --profile local-dev --scenario shell.boot
 cargo verify-fast
 cargo verify-fast --with-desktop
 cargo verify-fast --without-desktop
@@ -43,13 +51,14 @@ cargo perf dev-loop-baseline --output .artifacts/perf/reports/dev-loop-baseline.
 ## Documentation Validation Commands
 
 ```bash
-git submodule update --init --recursive
+cargo wiki sync
 cargo xtask docs all
 cargo doc --workspace --no-deps
 cargo test --workspace --doc
 ```
 
 `cargo xtask docs all` includes wiki validation. Run `cargo xtask docs wiki` separately when you want isolated wiki diagnostics.
+Use `cargo wiki status` when you want the submodule branch/HEAD/dirty summary without dropping into ad hoc git commands.
 
 ### Targeted docs checks
 
@@ -100,6 +109,26 @@ perf stat cargo bench --workspace
 perf record --call-graph dwarf cargo bench --workspace
 perf report
 ```
+
+## Cargo-Managed E2E Foundation
+
+```bash
+cargo e2e list
+cargo e2e doctor
+cargo e2e run --profile local-dev --dry-run
+cargo e2e run --profile local-dev --scenario shell.boot
+```
+
+The current E2E slice now includes the first executable browser workflow: it validates versioned
+profile/scenario selection, checks local prerequisites, starts an isolated per-run `trunk serve`
+instance under `.artifacts/e2e/`, bootstraps `tools/e2e/node_modules` with `npm ci` when needed, and writes Playwright
+artifacts under `.artifacts/e2e/runs/`. Profile semantics are now active rather than nominal:
+`ci-headless` applies retry-on-failure behavior, `cross-browser` fans out across Chromium/Firefox/WebKit,
+and `debug` runs headed with slow motion plus always-retained traces. `--dry-run` remains available
+for config-only validation. Desktop `tauri-webdriver` profiles are now versioned and reported by
+`cargo e2e doctor`, but macOS remains the stable browser-first development host; on macOS the
+desktop profiles still fail immediately with a clear unsupported-platform message. The remaining
+Linux/Windows desktop backend work is tracked in `docs/reference/cargo-e2e-desktop-platform-todo-spec.md`.
 
 ## Convenience `make` Targets (Compatibility Layer)
 
@@ -167,12 +196,16 @@ Notes:
 | Full project verification | `cargo verify` |
 | Docs-focused change | `cargo xtask docs all` + rustdoc commands |
 | Wiki structure sanity (isolated) | `cargo xtask docs wiki` |
+| Wiki submodule bootstrap / refresh | `cargo wiki sync` |
+| Wiki submodule inspection | `cargo wiki status` |
 | Prototype compile validation | `cargo web-check` |
 | Build static bundle | `cargo web-build` or `cargo dev build` |
 | Run desktop Tauri shell (dev/build) | `cargo tauri-dev` / `cargo tauri-build` |
 | Performance preflight + benchmark compile check | `cargo perf check` |
 | Benchmark run / baseline compare | `cargo perf bench` / `cargo perf baseline` / `cargo perf compare` |
 | CPU/memory profiling | `cargo perf flamegraph` / `cargo perf heaptrack` |
+| Validate E2E config and planned run wiring | `cargo e2e run --profile local-dev --dry-run` |
+| Run focused browser E2E smoke coverage | `cargo e2e run --profile local-dev --scenario shell.boot` |
 
 ## Canonical Detailed Reference
 

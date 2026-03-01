@@ -49,10 +49,14 @@ Use this routing table to determine which documentation surfaces must be updated
 ### Step 2: Refresh the wiki submodule and inspect state
 
 ```bash
-git submodule sync --recursive
-git submodule update --init --recursive
-git -C wiki status --short
+cargo wiki status
 git -C wiki fetch origin
+```
+
+If the submodule is missing locally and you are not already carrying wiki edits, initialize it first:
+
+```bash
+cargo wiki sync
 ```
 
 If the wiki checkout is on a local branch:
@@ -129,7 +133,7 @@ Confirm the PR is documentation-complete only when these are true:
    - Expected result: no rustdoc build failures or doctest failures.
 5. Wiki submodule workflow is reflected correctly when wiki content changed.
    - Expected result: wiki changes are committed in `wiki/`, and the main repo shows the `wiki` submodule pointer update.
-6. PR notes include documentation coverage and validation results.
+6. PR description or review notes include documentation coverage and validation results.
    - Expected result: reviewers can verify docs completeness without guessing.
 
 ## Next Steps

@@ -72,10 +72,14 @@ The wiki is version-controlled as the `wiki/` submodule and must be updated/revi
 ### Before editing wiki pages
 
 ```bash
-git submodule sync --recursive
-git submodule update --init --recursive
-git -C wiki status --short
+cargo wiki status
 git -C wiki fetch origin
+```
+
+If the submodule is missing locally and you are not already carrying in-progress wiki edits, initialize or refresh it with:
+
+```bash
+cargo wiki sync
 ```
 
 If the wiki checkout is on a local branch, fast-forward it:
@@ -92,6 +96,7 @@ If detached, switch/create a local tracking branch before committing.
 2. Return to the main repo and stage `wiki/` (submodule pointer).
 3. Include the pointer update in the same PR as related code/docs changes.
 4. Run validation before requesting review.
+5. Record the affected rustdoc/wiki/docs surfaces and the validation commands run in the PR description or review notes.
 
 ## Validation Requirements (Typical)
 
